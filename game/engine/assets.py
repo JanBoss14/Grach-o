@@ -80,6 +80,12 @@ def _placeholder(size, color, label) -> pygame.Surface:
     return surf
 
 
+def _load(path) -> pygame.Surface:
+    """Wczytuje PNG; konwersja do formatu okna tylko, gdy okno już istnieje (testy bez okna też działają)."""
+    img = pygame.image.load(path)
+    return img.convert_alpha() if pygame.display.get_surface() else img
+
+
 def _fit(img: pygame.Surface, size) -> pygame.Surface:
     if img.get_size() == size:
         return img
@@ -93,7 +99,7 @@ def image(name: str, size, color=(90, 90, 90), label: str | None = None) -> pyga
     if key not in _cache:
         path = find(name)
         if path:
-            _cache[key] = _fit(pygame.image.load(path).convert_alpha(), tuple(size))
+            _cache[key] = _fit(_load(path), tuple(size))
         else:
             _cache[key] = _placeholder(tuple(size), color, label)
     return _cache[key]
@@ -105,7 +111,7 @@ def frames(name: str, cell, count: int, color=(90, 90, 90), label: str | None = 
     if key not in _cache:
         path = find(name)
         if path:
-            sheet = _fit(pygame.image.load(path).convert_alpha(), (cell[0] * count, cell[1]))
+            sheet = _fit(_load(path), (cell[0] * count, cell[1]))
             _cache[key] = [sheet.subsurface((i * cell[0], 0, cell[0], cell[1])).copy() for i in range(count)]
         else:
             _cache[key] = [_placeholder(tuple(cell), color, label)] * count
