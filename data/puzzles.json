@@ -1,0 +1,29 @@
+{
+  "skrzynia_piwnica": {
+    "title": "Zamek szyfrowy",
+    "digits": 4,
+    "code": "1704",
+    "success": "Zamek ustępuje. W skrzyni leży mosiężny klucz.",
+    "failure": "Kod nie pasuje. Zamek pozostaje zamknięty.",
+    "incomplete": "Wpisz kod z {digits} cyfr.",
+    "controls": "0–9: wpisz   Backspace: usuń   E/Enter: zatwierdź   Esc: zamknij"
+  },
+  "skrzynka_piwnica": {
+    "type": "ordered_fuses",
+    "title": "Skrzynka bezpieczników",
+    "order": ["fuse_a", "fuse_b", "fuse_c"],
+    "choices": [
+      {"item": "fuse_a", "label": "czerwony"},
+      {"item": "fuse_b", "label": "niebieski"},
+      {"item": "fuse_c", "label": "żółty"}
+    ],
+    "scheme": "Schemat: czerwony → niebieski → żółty",
+    "success": "Przekaźnik zaskakuje. Zasilanie wraca, a rygiel drzwi nr 7 odsuwa się.",
+    "failure": "Ten bezpiecznik nie pasuje do schematu. Nie został włożony.",
+    "missing": "Nie masz bezpiecznika: {name}.",
+    "controls": "1–3: włóż wybrany bezpiecznik   Esc: zamknij",
+    "completion_flag": "fuses_powered",
+    "unlocks_room": "pokoj7",
+    "door_locked": "Drzwi nr 7 nie mają zasilania. Ułóż bezpieczniki według schematu w piwnicy."
+  }
+}
