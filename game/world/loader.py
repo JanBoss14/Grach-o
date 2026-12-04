@@ -59,12 +59,11 @@ def load_rooms(content: Content | None = None) -> dict[str, Room]:
                     raise ValueError(f"{room.id}/{obj.id}: nieznana notatka '{obj.note}'")
     if content:
         puzzle_objects = {
-            obj.id
+            obj.id: obj
             for room in rooms.values()
             for obj in room.objects
-            if obj.type == "container"
         }
         for puzzle_id in content.puzzles:
             if puzzle_id not in puzzle_objects:
-                raise ValueError(f"zagadka '{puzzle_id}' nie wskazuje skrzyni w żadnym pokoju")
+                raise ValueError(f"zagadka '{puzzle_id}' nie wskazuje obiektu w żadnym pokoju")
     return rooms

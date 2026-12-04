@@ -30,13 +30,6 @@
   ],
   "objects": [
     {
-      "id": "fuse_c",
-      "type": "pickup",
-      "x": 220,
-      "label": "Bezpiecznik",
-      "item": "fuse_c"
-    },
-    {
       "id": "n09",
       "type": "note",
       "x": 320,
@@ -53,7 +46,7 @@
         32,
         40
       ],
-      "text": "Skrzynka bezpieczników. Brakuje trzech."
+      "text": "Na klapce widnieje schemat: czerwony, potem niebieski, na końcu żółty."
     },
     {
       "id": "skrzynia_piwnica",

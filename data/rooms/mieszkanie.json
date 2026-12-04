@@ -100,7 +100,35 @@
       "type": "note",
       "x": 752,
       "label": "Lista zakupów",
-      "note": "n02",
+      "note": "n02"
+    },
+    {
+      "id": "szafa_mieszkanie",
+      "type": "container",
+      "x": 520,
+      "label": "Szafa",
+      "item": "battery",
+      "text": "Skrzypiące drzwi szafy ustępują z trudem."
+    },
+    {
+      "id": "okno_mieszkanie",
+      "type": "examine",
+      "x": 700,
+      "label": "Okno",
+      "sprite": "obj_okno",
+      "size": [
+        32,
+        48
+      ],
+      "y": 150,
+      "text": "Szron na szybie. Na dworze wszystko jest białe. Żadnych śladów na śniegu."
+    },
+    {
+      "id": "fuse_c",
+      "type": "pickup",
+      "x": 620,
+      "label": "Bezpiecznik",
+      "item": "fuse_c",
       "y": 180
     }
   ]

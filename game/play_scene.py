@@ -5,7 +5,7 @@ from .engine import assets
 from .engine.config import HEIGHT, START_ROOM, START_SPAWN, WIDTH
 from .engine.scene import Scene
 from .mechanics.player import Player
-from .mechanics.puzzles import CodePuzzle
+from .mechanics.puzzles import create_puzzle
 from .ui.dialogue_box import DialogueBox
 from .ui.hud import draw_hud
 from .ui.notebook import Notebook
@@ -99,18 +99,35 @@ class PlayScene(Scene):
     def _use_door(self, door) -> None:
         state, texts = self.app.state, self.content.texts
         unlocked = f"unlocked:{self.room.id}:{door.to}"
+        if door.requires and unlocked not in state.flags and not has_item(state, door.requires):
+            self.dialogue.show([door.locked_text or texts["door_locked"]])
+            return
+
+        power_gate = next(
+            (
+                puzzle
+                for puzzle in self.content.puzzles.values()
+                if puzzle.get("unlocks_room") == door.to
+                and puzzle.get("completion_flag") not in state.flags
+            ),
+            None,
+        )
+        if power_gate:
+            self.dialogue.show([power_gate["door_locked"]])
+            return
+
         if door.requires and unlocked not in state.flags:
-            if has_item(state, door.requires):
-                state.flags.add(unlocked)
-                name = self.content.items[door.requires]["name"]
-                self.dialogue.show([texts["door_unlocked"].format(name=name)])
-            else:
-                self.dialogue.show([door.locked_text or texts["door_locked"]])
+            state.flags.add(unlocked)
+            name = self.content.items[door.requires]["name"]
+            self.dialogue.show([texts["door_unlocked"].format(name=name)])
             return
         self.transition = {"phase": "open", "door": door}
         self.door_dir[self._key(door)] = 1
 
     def _use_object(self, obj) -> None:
+        if obj.id in self.content.puzzles and f"solved:{obj.id}" not in self.app.state.flags:
+            self.puzzle = create_puzzle(obj.id, self.content.puzzles[obj.id], self.app.state)
+            return
         outcome = interact(obj, self.app.state, self.app.bus, self.content)
         if outcome.toggle_hide:
             self._toggle_hide(obj)
@@ -149,13 +166,19 @@ class PlayScene(Scene):
         self._update_doors(dt)
         if self.puzzle:
             puzzle = self.puzzle
-            puzzle.update(inp)
+            puzzle.update(inp, self.app.state)
             if puzzle.solved:
                 self.app.state.flags.add(f"solved:{puzzle.id}")
+                completion_flag = getattr(puzzle, "completion_flag", None)
+                if completion_flag:
+                    self.app.state.flags.add(completion_flag)
                 self.puzzle = None
-                obj = next(o for o in self.room.objects if o.id == puzzle.id)
-                outcome = interact(obj, self.app.state, self.app.bus, self.content)
-                self.dialogue.show([puzzle.success, *outcome.messages])
+                messages = [puzzle.success]
+                if getattr(puzzle, "interact_on_solved", True):
+                    obj = next(o for o in self.room.objects if o.id == puzzle.id)
+                    outcome = interact(obj, self.app.state, self.app.bus, self.content)
+                    messages.extend(outcome.messages)
+                self.dialogue.show(messages)
             return
         if self.transition:
             if self.transition["phase"] == "open":
