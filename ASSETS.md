@@ -37,8 +37,8 @@ Szerokość = 480 × liczba ekranów, wysokość 270. Podłoga na wysokości y=2
 ## Rekwizyty (`assets/sprites/`)
 | Plik | Komórka | Klatki |
 |---|---|---|
-| `prop_door.png` | 32x64 | 2 (zamknięte, otwarte) |
-| `prop_door7.png` | 32x64 | 2 (zamknięte, otwarte) |
+| `prop_door.png` | 66x112 | 8 (0 = zamknięte ... 7 = otwarte na oścież); używają go wszystkie drzwi |
+| `prop_door7.png` (opcjonalnie) | 66x112 | 8 (jak wyżej); drzwi nr 7 mogą mieć własny wygląd (pole `sprite` w drzwiach w JSON) |
 | `prop_wardrobe.png` (kryjówka) | 40x72 | 2 (zamknięta, ktoś w środku) |
 | `prop_mirror.png` | 32x48 | 2 (odbicie gracza, odbicie bez gracza) |
 | `prop_radio.png` | 24x16 | 2 (wyłączone, grające) |

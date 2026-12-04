@@ -2,19 +2,20 @@
   "id": "mieszkanie",
   "bg": "bg_mieszkanie",
   "name": "Mieszkanie",
-  "width": 960,
+  "width": 789,
   "color": [
     58,
     56,
     62
   ],
   "spawns": {
-    "start": 100,
-    "from_klatka": 856
+    "start": 90,
+    "from_klatka": 559
   },
   "doors": [
     {
-      "x": 840,
+      "x": 527,
+      "y": 211,
       "to": "klatka",
       "spawn": "from_mieszkanie",
       "label": "Klatka schodowa"
@@ -22,10 +23,72 @@
   ],
   "objects": [
     {
+      "id": "napis_mieszkanie_1",
+      "type": "examine",
+      "x": 24,
+      "label": "Napis na ścianie",
+      "size": [
+        100,
+        48
+      ],
+      "y": 154,
+      "baked": true,
+      "text": "Czerwona farba na ścianie: «ТУТ НИКОГО НЕ МА». Tu nikogo nie ma."
+    },
+    {
+      "id": "n01",
+      "type": "note",
+      "x": 146,
+      "label": "Kartka na szafce",
+      "note": "n01",
+      "y": 186
+    },
+    {
+      "id": "okno_mieszkanie",
+      "type": "examine",
+      "x": 183,
+      "label": "Okno",
+      "size": [
+        111,
+        81
+      ],
+      "y": 162,
+      "baked": true,
+      "text": "Szron na szybie. W oknach bloku naprzeciwko pali się kilka świateł. Wszyscy się przecież ewakuowali."
+    },
+    {
+      "id": "napis_mieszkanie_2",
+      "type": "examine",
+      "x": 325,
+      "label": "Napis na ścianie",
+      "size": [
+        89,
+        48
+      ],
+      "y": 146,
+      "baked": true,
+      "text": "«УВАЖАЙ.» Uważaj. Napis jest świeży."
+    },
+    {
+      "id": "szafa_mieszkanie",
+      "type": "container",
+      "x": 613,
+      "label": "Szafa",
+      "size": [
+        77,
+        116
+      ],
+      "y": 215,
+      "baked": true,
+      "item": "battery",
+      "text": "Skrzypiące drzwi szafy ustępują z trudem."
+    },
+    {
       "id": "radio_mieszkanie",
       "type": "radio",
-      "x": 180,
+      "x": 712,
       "label": "Radio",
+      "y": 180,
       "lines": [
         "…do wszystkich mieszkańców: budynek został w pełni ewakuowany. Nikogo już tam nie ma.",
         "…powtarzam: nikogo tam nie ma. Pod żadnym pozorem nie otwieraj drzwi numer siedem.",
@@ -33,39 +96,12 @@
       ]
     },
     {
-      "id": "n01",
-      "type": "note",
-      "x": 300,
-      "label": "Kartka na stole",
-      "note": "n01"
-    },
-    {
       "id": "n02",
       "type": "note",
-      "x": 420,
+      "x": 752,
       "label": "Lista zakupów",
-      "note": "n02"
-    },
-    {
-      "id": "szafa_mieszkanie",
-      "type": "container",
-      "x": 520,
-      "label": "Szafa",
-      "item": "battery",
-      "text": "Skrzypiące drzwi szafy ustępują z trudem."
-    },
-    {
-      "id": "okno_mieszkanie",
-      "type": "examine",
-      "x": 700,
-      "label": "Okno",
-      "sprite": "obj_okno",
-      "size": [
-        32,
-        48
-      ],
-      "y": 150,
-      "text": "Szron na szybie. Na dworze wszystko jest białe. Żadnych śladów na śniegu."
+      "note": "n02",
+      "y": 180
     }
   ]
 }

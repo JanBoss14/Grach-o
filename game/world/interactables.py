@@ -31,6 +31,7 @@ class Interactable:
     text: str = ""  # examine, container: tekst opisu
     lines: list[str] = field(default_factory=list)  # radio: kolejne kwestie (po ostatniej od początku)
     requires: str | None = None  # container: wymagany przedmiot
+    baked: bool = False  # True: obiekt jest namalowany na tle, sprite pokazujemy dopiero w stanie "otwarty"
 
     def __post_init__(self):
         self.size = tuple(self.size)

@@ -11,9 +11,13 @@ from .ui.hud import draw_hud
 from .ui.notebook import Notebook
 from .world.interactions import has_item, interact
 from .world.loader import load_content, load_rooms
+from .world.room import DOOR_FRAMES
 
 FADE_TIME = 0.25
 REACH = 12  # o ile pikseli poza obiekt można stać, żeby go użyć
+DOOR_FPS = 14  # klatek animacji drzwi na sekundę
+DOOR_FADE_AT = 5.0  # od której klatki drzwi zaczyna się zaciemnienie
+DOOR_HIDE_AT = 3.0  # od której klatki gracz "wchodzi" w drzwi i znika
 
 
 class PlayScene(Scene):
@@ -30,7 +34,9 @@ class PlayScene(Scene):
         self.hiding_in = None  # id kryjówki, w której siedzi gracz
         self.cam_x = 0
         self.fade = 0.0
-        self.transition = None  # {"phase": "out"|"in", "door": Door}
+        self.transition = None  # {"phase": "open"|"out"|"in", "door": Door}
+        self.door_pos: dict[str, float] = {}  # klatka animacji drzwi wg klucza "pokój>cel"
+        self.door_dir: dict[str, int] = {}  # +1 otwierają się, -1 zamykają się
         self._update_camera()
 
     # --- pomocnicze -------------------------------------------------------------------------
@@ -64,11 +70,30 @@ class PlayScene(Scene):
             return f"[E] {verb}: {thing.label}" if not self.hiding_in else f"[E] {verb}"
         return f"[E] {verbs[thing.type]}: {thing.label}"
 
+    def _key(self, door, room=None) -> str:
+        return f"{(room or self.room).id}>{door.to}"
+
+    def _update_doors(self, dt: float) -> None:
+        for key, direction in list(self.door_dir.items()):
+            pos = self.door_pos.get(key, 0.0) + direction * DOOR_FPS * dt
+            pos = max(0.0, min(DOOR_FRAMES - 1.0, pos))
+            self.door_pos[key] = pos
+            if pos in (0.0, DOOR_FRAMES - 1.0):
+                del self.door_dir[key]
+
     def _enter(self, door) -> None:
+        old = self.room
+        for registry in (self.door_pos, self.door_dir):  # drzwi, przez które wyszliśmy, wracają do stanu zamkniętego
+            registry.pop(self._key(door, old), None)
         self.room = self.rooms[door.to]
         self.app.state.room = self.room.id
         self.player.x = self.room.spawns[door.spawn]
         self._update_camera()
+        back = next((d for d in self.room.doors if d.to == old.id), None)
+        if back:  # drzwi za plecami są otwarte i zamykają się
+            key = self._key(back)
+            self.door_pos[key] = DOOR_FRAMES - 1.0
+            self.door_dir[key] = -1
         self.app.bus.emit("room_entered", room=self.room.id)
 
     def _use_door(self, door) -> None:
@@ -82,12 +107,10 @@ class PlayScene(Scene):
             else:
                 self.dialogue.show([door.locked_text or texts["door_locked"]])
             return
-        self.transition = {"phase": "out", "door": door}
+        self.transition = {"phase": "open", "door": door}
+        self.door_dir[self._key(door)] = 1
 
     def _use_object(self, obj) -> None:
-        if obj.id in self.content.puzzles and f"solved:{obj.id}" not in self.app.state.flags:
-            self.puzzle = CodePuzzle(obj.id, self.content.puzzles[obj.id])
-            return
         outcome = interact(obj, self.app.state, self.app.bus, self.content)
         if outcome.toggle_hide:
             self._toggle_hide(obj)
@@ -123,6 +146,7 @@ class PlayScene(Scene):
 
     def update(self, dt: float) -> None:
         inp = self.app.input
+        self._update_doors(dt)
         if self.puzzle:
             puzzle = self.puzzle
             puzzle.update(inp)
@@ -134,7 +158,10 @@ class PlayScene(Scene):
                 self.dialogue.show([puzzle.success, *outcome.messages])
             return
         if self.transition:
-            if self.transition["phase"] == "out":
+            if self.transition["phase"] == "open":
+                if self.door_pos.get(self._key(self.transition["door"]), 0.0) >= DOOR_FADE_AT:
+                    self.transition["phase"] = "out"
+            elif self.transition["phase"] == "out":
                 self.fade = min(1.0, self.fade + dt / FADE_TIME)
                 if self.fade >= 1.0:
                     self._enter(self.transition["door"])
@@ -172,9 +199,15 @@ class PlayScene(Scene):
     def draw(self, surface: pygame.Surface) -> None:
         state = self.app.state
         self.room.draw_background(surface, self.cam_x)
-        self.room.draw_doors(surface, self.cam_x)
+        self.room.draw_doors(surface, self.cam_x, self.door_pos)
         self.room.draw_objects(surface, self.cam_x, state.flags, self.hiding_in)
-        self.player.draw(surface, self.cam_x)
+        walking_in = (
+            self.transition
+            and self.transition["phase"] in ("open", "out")
+            and self.door_pos.get(self._key(self.transition["door"]), 0.0) >= DOOR_HIDE_AT
+        )
+        if not walking_in:
+            self.player.draw(surface, self.cam_x)
 
         busy = self.transition or self.dialogue.active or self.notebook.open or self.puzzle
         target = None if busy else self._target()
