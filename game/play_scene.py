@@ -5,6 +5,7 @@ from .engine import assets
 from .engine.config import HEIGHT, START_ROOM, START_SPAWN, WIDTH
 from .engine.scene import Scene
 from .mechanics.player import Player
+from .mechanics.puzzles import CodePuzzle
 from .ui.dialogue_box import DialogueBox
 from .ui.hud import draw_hud
 from .ui.notebook import Notebook
@@ -25,6 +26,7 @@ class PlayScene(Scene):
         self.player = Player(self.room.spawns[START_SPAWN])
         self.dialogue = DialogueBox()
         self.notebook = Notebook(self.content)
+        self.puzzle = None
         self.hiding_in = None  # id kryjówki, w której siedzi gracz
         self.cam_x = 0
         self.fade = 0.0
@@ -83,6 +85,9 @@ class PlayScene(Scene):
         self.transition = {"phase": "out", "door": door}
 
     def _use_object(self, obj) -> None:
+        if obj.id in self.content.puzzles and f"solved:{obj.id}" not in self.app.state.flags:
+            self.puzzle = CodePuzzle(obj.id, self.content.puzzles[obj.id])
+            return
         outcome = interact(obj, self.app.state, self.app.bus, self.content)
         if outcome.toggle_hide:
             self._toggle_hide(obj)
@@ -105,6 +110,9 @@ class PlayScene(Scene):
     # --- pętla ------------------------------------------------------------------------------
 
     def on_escape(self) -> bool:
+        if self.puzzle:
+            self.puzzle = None
+            return False
         if self.notebook.open:
             self.notebook.close()
             return False
@@ -115,6 +123,16 @@ class PlayScene(Scene):
 
     def update(self, dt: float) -> None:
         inp = self.app.input
+        if self.puzzle:
+            puzzle = self.puzzle
+            puzzle.update(inp)
+            if puzzle.solved:
+                self.app.state.flags.add(f"solved:{puzzle.id}")
+                self.puzzle = None
+                obj = next(o for o in self.room.objects if o.id == puzzle.id)
+                outcome = interact(obj, self.app.state, self.app.bus, self.content)
+                self.dialogue.show([puzzle.success, *outcome.messages])
+            return
         if self.transition:
             if self.transition["phase"] == "out":
                 self.fade = min(1.0, self.fade + dt / FADE_TIME)
@@ -158,7 +176,7 @@ class PlayScene(Scene):
         self.room.draw_objects(surface, self.cam_x, state.flags, self.hiding_in)
         self.player.draw(surface, self.cam_x)
 
-        busy = self.transition or self.dialogue.active or self.notebook.open
+        busy = self.transition or self.dialogue.active or self.notebook.open or self.puzzle
         target = None if busy else self._target()
         if target:
             label = assets.text(self._prompt(target), size=10)
@@ -168,6 +186,8 @@ class PlayScene(Scene):
         draw_hud(surface, state, self.content, self.room.name)
         self.dialogue.draw(surface)
         self.notebook.draw(surface, state)
+        if self.puzzle:
+            self.puzzle.draw(surface)
 
         if self.fade > 0:
             veil = pygame.Surface((WIDTH, HEIGHT))

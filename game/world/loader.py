@@ -11,6 +11,7 @@ class Content:
     items: dict[str, dict]
     notes: dict[str, dict]
     texts: dict
+    puzzles: dict[str, dict]
 
 
 def _read(name: str):
@@ -18,7 +19,12 @@ def _read(name: str):
 
 
 def load_content() -> Content:
-    return Content(items=_read("items.json"), notes=_read("notes.json"), texts=_read("texts_pl.json"))
+    return Content(
+        items=_read("items.json"),
+        notes=_read("notes.json"),
+        texts=_read("texts_pl.json"),
+        puzzles=_read("puzzles.json"),
+    )
 
 
 def load_rooms(content: Content | None = None) -> dict[str, Room]:
@@ -51,4 +57,14 @@ def load_rooms(content: Content | None = None) -> dict[str, Room]:
                         raise ValueError(f"{room.id}/{obj.id}: nieznany przedmiot '{item}'")
                 if obj.note and obj.note not in content.notes:
                     raise ValueError(f"{room.id}/{obj.id}: nieznana notatka '{obj.note}'")
+    if content:
+        puzzle_objects = {
+            obj.id
+            for room in rooms.values()
+            for obj in room.objects
+            if obj.type == "container"
+        }
+        for puzzle_id in content.puzzles:
+            if puzzle_id not in puzzle_objects:
+                raise ValueError(f"zagadka '{puzzle_id}' nie wskazuje skrzyni w żadnym pokoju")
     return rooms

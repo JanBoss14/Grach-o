@@ -10,6 +10,10 @@ ACTIONS = {
     "reload_assets": (pygame.K_F5,),
     "quit": (pygame.K_ESCAPE,),
 }
+for _digit in range(10):
+    ACTIONS[f"puzzle_digit_{_digit}"] = (getattr(pygame, f"K_{_digit}"), getattr(pygame, f"K_KP{_digit}"))
+ACTIONS["puzzle_backspace"] = (pygame.K_BACKSPACE,)
+ACTIONS["puzzle_confirm"] = (pygame.K_RETURN, pygame.K_KP_ENTER)
 
 
 class Input:

@@ -42,7 +42,7 @@ class Room:
             pygame.draw.rect(surface, (20, 20, 24), (0, FLOOR_Y, WIDTH, HEIGHT - FLOOR_Y))
             for x in range(0, self.width, 120):
                 pygame.draw.line(surface, (70, 70, 76), (x - cam_x, 0), (x - cam_x, HEIGHT), 1)
-            surface.blit(assets.text(f"{self.name} ({self.id})", size=10), (8, 24))
+            surface.blit(assets.text(f"{self.name} ({self.id})", size=12), (8, 32))
 
     def draw_doors(self, surface: pygame.Surface, cam_x: int) -> None:
         for door in self.doors:

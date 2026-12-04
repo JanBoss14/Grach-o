@@ -66,9 +66,17 @@ def _placeholder(size, color, label) -> pygame.Surface:
     surf.fill((*color, 255))
     pygame.draw.rect(surf, (255, 255, 255), surf.get_rect(), 1)
     if label:
-        txt = text(label, size=10)
-        if txt.get_width() <= size[0] and txt.get_height() <= size[1]:
-            surf.blit(txt, ((size[0] - txt.get_width()) // 2, 2))
+        for label_size in range(min(14, size[1] - 4), 7, -1):
+            txt = text(label, size=label_size)
+            if txt.get_width() <= size[0] - 4 and txt.get_height() <= size[1] - 4:
+                break
+        else:
+            return surf
+
+        label_y = (size[1] - txt.get_height()) // 2
+        plaque = pygame.Rect(1, label_y - 2, size[0] - 2, txt.get_height() + 4)
+        pygame.draw.rect(surf, (24, 20, 24), plaque)
+        surf.blit(txt, ((size[0] - txt.get_width()) // 2, label_y))
     return surf
 
 
