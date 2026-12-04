@@ -2,63 +2,88 @@
   "id": "klatka",
   "bg": "bg_klatka",
   "name": "Klatka schodowa",
-  "width": 960,
+  "width": 948,
   "color": [
     48,
     60,
     58
   ],
   "spawns": {
-    "from_mieszkanie": 116,
-    "from_sasiadka": 456,
-    "from_pralnia": 836
+    "from_mieszkanie": 335,
+    "from_pralnia": 523,
+    "from_sasiadka": 873
   },
   "doors": [
     {
-      "x": 100,
+      "x": 299,
+      "y": 214,
       "to": "mieszkanie",
       "spawn": "from_klatka",
-      "label": "Twoje mieszkanie"
+      "label": "Twoje mieszkanie",
+      "size": [
+        72,
+        132
+      ],
+      "sprite": "prop_door_korytarz"
     },
     {
-      "x": 440,
-      "to": "sasiadka",
-      "spawn": "from_klatka",
-      "label": "Mieszkanie sąsiadki"
-    },
-    {
-      "x": 820,
+      "x": 487,
+      "y": 214,
       "to": "pralnia",
       "spawn": "from_klatka",
-      "label": "Pralnia (na dół)"
+      "label": "Pralnia (na dół)",
+      "size": [
+        72,
+        132
+      ],
+      "sprite": "prop_door_korytarz"
+    },
+    {
+      "x": 837,
+      "y": 214,
+      "to": "sasiadka",
+      "spawn": "from_klatka",
+      "label": "Mieszkanie sąsiadki",
+      "size": [
+        72,
+        132
+      ],
+      "sprite": "prop_door_korytarz"
     }
   ],
   "objects": [
     {
       "id": "n03",
       "type": "note",
-      "x": 260,
+      "x": 398,
       "label": "Ogłoszenie",
-      "note": "n03"
+      "note": "n03",
+      "y": 150
     },
     {
       "id": "wneka_klatka",
       "type": "hide",
-      "x": 600,
-      "label": "Wnęka za skrzynkami"
+      "x": 92,
+      "label": "Wnęka za skrzynką elektryczną",
+      "y": 145,
+      "size": [
+        40,
+        60
+      ],
+      "baked": true
     },
     {
       "id": "napis_klatka",
       "type": "examine",
-      "x": 700,
+      "x": 570,
       "label": "Napis na ścianie",
-      "sprite": "prop_wall",
       "size": [
-        64,
-        32
+        120,
+        48
       ],
-      "y": 130,
-      "text": "СНАЧАЛА ДЕНЬ, ПОТОМ МЕСЯЦ.\nNajpierw dzień, potem miesiąc."
+      "y": 143,
+      "text": "СНАЧАЛА ДЕНЬ, ПОТОМ МЕСЯЦ.\nNajpierw dzień, potem miesiąc.",
+      "baked": true
     }
   ]
 }
