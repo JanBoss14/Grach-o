@@ -27,6 +27,7 @@ class Interactable:
     y: int = FLOOR_Y  # dolna krawędź
     color: tuple = (90, 90, 90)
     item: str | None = None  # pickup, container: id przedmiotu
+    extra_items: list[str] = field(default_factory=list)  # dodatkowe przedmioty z pojemnika
     note: str | None = None  # note: id notatki
     text: str = ""  # examine, container: tekst opisu
     lines: list[str] = field(default_factory=list)  # radio: kolejne kwestie (po ostatniej od początku)
@@ -36,6 +37,7 @@ class Interactable:
     def __post_init__(self):
         self.size = tuple(self.size)
         self.color = tuple(self.color)
+        self.extra_items = list(self.extra_items)
         if self.sprite is None:
             self.sprite = f"item_{self.item}" if self.type == "pickup" else f"obj_{self.id}"
 

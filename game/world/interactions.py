@@ -2,6 +2,7 @@
 from dataclasses import dataclass, field
 
 from ..engine.events import EventBus
+from ..mechanics.flashlight import BATTERY_RECHARGE_AMOUNT, recharge_battery
 from ..engine.state import GameState
 from .interactables import Interactable
 from .loader import Content
@@ -26,8 +27,19 @@ def has_item(state: GameState, item: str) -> bool:
 def interact(obj: Interactable, state: GameState, bus: EventBus, content: Content) -> Outcome:
     texts, items, flags = content.texts, content.items, state.flags
 
+    def collect(item_id: str) -> str:
+        if item_id == "battery":
+            bus.emit("item_picked", id=item_id)
+            recharge_battery(state, BATTERY_RECHARGE_AMOUNT)
+            return texts["battery_status"].format(battery=round(state.battery))
+        add_item(state, bus, item_id)
+        return texts["container_found"].format(name=items[item_id]["name"])
+
     if obj.type == "pickup":
         flags.add(f"taken:{obj.id}")
+        if obj.item == "battery":
+            message = collect(obj.item)
+            return Outcome([texts["picked"].format(name=items[obj.item]["name"]), message])
         add_item(state, bus, obj.item)
         return Outcome([texts["picked"].format(name=items[obj.item]["name"])])
 
@@ -43,9 +55,9 @@ def interact(obj: Interactable, state: GameState, bus: EventBus, content: Conten
         flags.add(f"opened:{obj.id}")
         bus.emit("container_opened", id=obj.id)
         messages = [obj.text] if obj.text else []
-        if obj.item:
-            add_item(state, bus, obj.item)
-            messages.append(texts["container_found"].format(name=items[obj.item]["name"]))
+        item_ids = ([obj.item] if obj.item else []) + obj.extra_items
+        if item_ids:
+            messages.extend(collect(item_id) for item_id in item_ids)
         else:
             messages.append(texts["container_empty"])
         return Outcome(messages)

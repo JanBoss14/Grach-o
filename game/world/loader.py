@@ -52,7 +52,7 @@ def load_rooms(content: Content | None = None) -> dict[str, Room]:
                 raise ValueError(f"{room.id}: drzwi wymagają nieznanego przedmiotu '{door.requires}'")
         if content:
             for obj in room.objects:
-                for item in (obj.item, obj.requires):
+                for item in (obj.item, *obj.extra_items, obj.requires):
                     if item and item not in content.items:
                         raise ValueError(f"{room.id}/{obj.id}: nieznany przedmiot '{item}'")
                 if obj.note and obj.note not in content.notes:

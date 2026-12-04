@@ -13,11 +13,12 @@
   "container_found": "Wewnątrz: {name}.",
   "container_empty": "W środku nic nie ma.",
   "container_done": "Pusto.",
+  "battery_status": "Poziom baterii latarki: {battery}%.",
   "door_locked": "Zamknięte.",
   "door_unlocked": "Otwarto drzwi: {name}.",
   "notes_counter": "Notatki: {n}/{total}",
   "notebook_title": "Notatnik",
   "notebook_empty": "Nie ma jeszcze żadnych notatek.",
   "notebook_nav": "< A   {i}/{n}   D >",
-  "controls": "A/D ruch  E interakcja  Q ukryj się  Tab notatnik  F5 grafiki"
+  "controls": "A/D ruch  E interakcja  F latarka  Q ukryj się  Tab notatnik  F5 grafiki"
 }

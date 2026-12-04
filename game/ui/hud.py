@@ -10,6 +10,10 @@ def draw_hud(surface: pygame.Surface, state: GameState, content: Content, room_n
     texts = content.texts
     surface.blit(assets.text(room_name, size=10), (6, 6))
 
+    if "flashlight" in state.inventory:
+        battery = assets.text(f"Latarka: {state.battery:.0f}%", (220, 205, 150), 10)
+        surface.blit(battery, (6, 20))
+
     counter = assets.text(texts["notes_counter"].format(n=len(state.notes), total=len(content.notes)), size=10)
     surface.blit(counter, (WIDTH - counter.get_width() - 6, 6))
     y = 20

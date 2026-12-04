@@ -81,6 +81,7 @@
       "y": 215,
       "baked": true,
       "item": "battery",
+      "extra_items": ["flashlight"],
       "text": "Skrzypiące drzwi szafy ustępują z trudem."
     },
     {

@@ -1,7 +1,11 @@
 {
   "battery": {
     "name": "Bateria",
-    "desc": "Zużyta, ale jeszcze trzyma napięcie."
+    "desc": "Uzupełnia ładunek latarki."
+  },
+  "flashlight": {
+    "name": "Latarka",
+    "desc": "Stara latarka z ograniczonym zapasem energii."
   },
   "key_cellar": {
     "name": "Klucz do piwnicy",
