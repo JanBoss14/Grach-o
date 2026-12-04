@@ -4,7 +4,7 @@ import pygame
 from .engine import assets
 from .engine.config import HEIGHT, START_ROOM, START_SPAWN, WIDTH
 from .engine.scene import Scene
-from .mechanics.flashlight import CorridorFlicker, Flashlight, apply_lighting
+from .mechanics.flashlight import ApartmentBulbFlicker, CorridorFlicker, Flashlight, apply_lighting
 from .mechanics.player import Player
 from .mechanics.puzzles import create_puzzle
 from .ui.dialogue_box import DialogueBox
@@ -33,6 +33,7 @@ class PlayScene(Scene):
         self.notebook = Notebook(self.content)
         self.flashlight = Flashlight()
         self.corridor_flicker = CorridorFlicker()
+        self.apartment_bulb_flicker = ApartmentBulbFlicker()
         self.puzzle = None
         self.hiding_in = None  # id kryjówki, w której siedzi gracz
         self.cam_x = 0
@@ -171,6 +172,7 @@ class PlayScene(Scene):
             self.flashlight.toggle(self.app.state)
         self.flashlight.update(dt, self.app.state)
         self.corridor_flicker.update(dt)
+        self.apartment_bulb_flicker.update(dt)
         if self.puzzle:
             puzzle = self.puzzle
             puzzle.update(inp, self.app.state)
@@ -248,6 +250,7 @@ class PlayScene(Scene):
             state,
             self.corridor_flicker,
             self.player.facing,
+            self.apartment_bulb_flicker,
         )
 
         busy = self.transition or self.dialogue.active or self.notebook.open or self.puzzle

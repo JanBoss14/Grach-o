@@ -16,7 +16,7 @@ LOW_BATTERY_FLICKER_PERIOD = 0.62
 LOW_BATTERY_FLICKER_ON_TIME = 0.44
 
 AMBIENT_LIGHT = {
-    "mieszkanie": 255,
+    "mieszkanie": 130,
     "klatka": 72,
     "sasiadka": 72,
     "lazienka": 52,
@@ -30,6 +30,21 @@ CORRIDOR_FLICKER_MAX_WAIT = 10.0
 CORRIDOR_FLICKER_PULSE_COUNT = 4
 CORRIDOR_FLICKER_PULSE_ON_TIME = 0.075
 CORRIDOR_FLICKER_PULSE_OFF_TIME = 0.105
+
+APARTMENT_WINDOW_X = 183
+APARTMENT_WINDOW_WIDTH = 111
+APARTMENT_WINDOW_LIGHT = 112
+APARTMENT_WINDOW_LIGHT_STEPS = 32
+APARTMENT_BULB_POSITION = (394, 48)
+APARTMENT_BULB_GLOW_SIZE = (205, 145)
+APARTMENT_BULB_LIGHT = 36
+APARTMENT_BULB_LIGHT_STEPS = 24
+APARTMENT_BULB_FLICKER_MIN_WAIT = 2.0
+APARTMENT_BULB_FLICKER_MAX_WAIT = 5.5
+APARTMENT_BULB_PULSE_MIN_DURATION = 0.045
+APARTMENT_BULB_PULSE_MAX_DURATION = 0.15
+APARTMENT_BULB_MIN_PULSES = 3
+APARTMENT_BULB_MAX_PULSES = 6
 
 
 class Flashlight:
@@ -95,6 +110,54 @@ class CorridorFlicker:
             self.wait = random.uniform(CORRIDOR_FLICKER_MIN_WAIT, CORRIDOR_FLICKER_MAX_WAIT)
 
 
+class ApartmentBulbFlicker:
+    def __init__(self):
+        self.brightness = 1.0
+        self.wait = random.uniform(APARTMENT_BULB_FLICKER_MIN_WAIT, APARTMENT_BULB_FLICKER_MAX_WAIT)
+        self.steps: list[tuple[float, float]] = []
+        self.step_index = 0
+        self.step_remaining = 0.0
+
+    def _start_burst(self) -> None:
+        pulse_levels = (0.0, 0.18, 0.55, 1.0)
+        pulse_count = random.randint(APARTMENT_BULB_MIN_PULSES, APARTMENT_BULB_MAX_PULSES)
+        self.steps = [
+            (random.uniform(APARTMENT_BULB_PULSE_MIN_DURATION, APARTMENT_BULB_PULSE_MAX_DURATION),
+             random.choice(pulse_levels))
+            for _ in range(pulse_count)
+        ]
+        self.step_index = 0
+        self.step_remaining = self.steps[0][0]
+        self.brightness = self.steps[0][1]
+
+    def update(self, dt: float) -> None:
+        remaining = dt
+        while True:
+            if self.steps:
+                elapsed = min(remaining, self.step_remaining)
+                self.step_remaining -= elapsed
+                remaining -= elapsed
+                if self.step_remaining > 0 or remaining <= 0:
+                    return
+                self.step_index += 1
+                if self.step_index == len(self.steps):
+                    self.steps = []
+                    self.brightness = 1.0
+                    self.wait = random.uniform(APARTMENT_BULB_FLICKER_MIN_WAIT, APARTMENT_BULB_FLICKER_MAX_WAIT)
+                    continue
+                self.step_remaining = self.steps[self.step_index][0]
+                self.brightness = self.steps[self.step_index][1]
+                continue
+
+            self.wait -= remaining
+            if self.wait > 0:
+                return
+            remaining = -self.wait
+            self._start_burst()
+            if remaining <= 0:
+                return
+
+
 def flashlight_range(battery: float) -> float:
     if battery >= LOW_BATTERY_THRESHOLD:
         return NORMAL_LIGHT_RANGE
@@ -124,6 +187,42 @@ def _beam_points(
     return points
 
 
+def _draw_apartment_window_light(light: pygame.Surface, cam_x: int) -> None:
+    left = APARTMENT_WINDOW_X - cam_x
+    right = left + APARTMENT_WINDOW_WIDTH
+    outer = ((left, 105), (right, 105), (right + 156, 239), (left - 173, 239))
+    inner = ((left + 18, 119), (right - 18, 119), (right + 55, 222), (left - 55, 222))
+    for step in range(APARTMENT_WINDOW_LIGHT_STEPS + 1):
+        progress = step / APARTMENT_WINDOW_LIGHT_STEPS
+        points = [
+            (
+                round(outer_x + (inner_x - outer_x) * progress),
+                round(outer_y + (inner_y - outer_y) * progress),
+            )
+            for (outer_x, outer_y), (inner_x, inner_y) in zip(outer, inner)
+        ]
+        alpha = round(APARTMENT_WINDOW_LIGHT * progress)
+        pygame.draw.polygon(light, (0, 0, 0, alpha), points)
+
+
+def _draw_apartment_bulb_light(light: pygame.Surface, cam_x: int, brightness: float) -> None:
+    center_x = APARTMENT_BULB_POSITION[0] - cam_x
+    center_y = APARTMENT_BULB_POSITION[1]
+    width, height = APARTMENT_BULB_GLOW_SIZE
+    for step in range(APARTMENT_BULB_LIGHT_STEPS + 1):
+        progress = step / APARTMENT_BULB_LIGHT_STEPS
+        scale = 1 - 0.88 * progress
+        rect = pygame.Rect(0, 0, round(width * scale), round(height * scale))
+        rect.center = (center_x, center_y)
+        alpha = round(APARTMENT_BULB_LIGHT * brightness * progress)
+        pygame.draw.ellipse(light, (0, 0, 0, alpha), rect)
+
+
+def _apply_light(overlay: pygame.Surface, light: pygame.Surface) -> None:
+    overlay.blit(light, (0, 0), special_flags=pygame.BLEND_RGBA_SUB)
+    light.fill((0, 0, 0, 0))
+
+
 def apply_lighting(
     surface: pygame.Surface,
     room_id: str,
@@ -133,10 +232,8 @@ def apply_lighting(
     state,
     corridor_flicker: CorridorFlicker,
     facing: int = 1,
+    bulb_flicker: ApartmentBulbFlicker | None = None,
 ) -> None:
-    if room_id == "mieszkanie":
-        return
-
     ambient = AMBIENT_LIGHT.get(room_id, 42)
     if room_id == "klatka" and corridor_flicker.is_lit:
         ambient = CORRIDOR_BULB_LIGHT
@@ -144,6 +241,13 @@ def apply_lighting(
     darkness = 255 - ambient
     overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
     overlay.fill((0, 0, 0, darkness))
+    light = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+    if room_id == "mieszkanie":
+        bulb_brightness = bulb_flicker.brightness if bulb_flicker else 1.0
+        _draw_apartment_bulb_light(light, cam_x, bulb_brightness)
+        _apply_light(overlay, light)
+        _draw_apartment_window_light(light, cam_x)
+        _apply_light(overlay, light)
     if flashlight.beam_active(state):
         reach = flashlight_range(state.battery)
         inner_scale = 1 - LIGHT_EDGE_SOFTNESS
@@ -158,6 +262,7 @@ def apply_lighting(
                 )
                 for (outer_x, outer_y), (inner_x, inner_y) in zip(outer_points, inner_points)
             ]
-            alpha = round(darkness * (1 - progress))
-            pygame.draw.polygon(overlay, (0, 0, 0, alpha), points)
+            alpha = round(darkness * progress)
+            pygame.draw.polygon(light, (0, 0, 0, alpha), points)
+        _apply_light(overlay, light)
     surface.blit(overlay, (0, 0))

@@ -8,6 +8,7 @@ import pygame
 from game.engine.events import EventBus
 from game.engine.state import GameState
 from game.mechanics.flashlight import (
+    ApartmentBulbFlicker,
     BATTERY_DRAIN_PER_SECOND,
     CorridorFlicker,
     Flashlight,
@@ -63,6 +64,23 @@ class FlashlightTests(unittest.TestCase):
             flicker.update(0.1)
             self.assertFalse(flicker.is_lit)
 
+    def test_apartment_bulb_flickers_in_short_irregular_bursts(self):
+        with (
+            patch("game.mechanics.flashlight.random.uniform", side_effect=[2.0, 0.05, 0.1, 0.08, 3.0]),
+            patch("game.mechanics.flashlight.random.randint", return_value=3),
+            patch("game.mechanics.flashlight.random.choice", return_value=0.0),
+        ):
+            flicker = ApartmentBulbFlicker()
+            flicker.update(2.01)
+            self.assertEqual(flicker.brightness, 0.0)
+            self.assertTrue(flicker.steps)
+
+            flicker.update(0.5)
+
+            self.assertEqual(flicker.brightness, 1.0)
+            self.assertFalse(flicker.steps)
+            self.assertGreater(flicker.wait, 0.0)
+
     def test_apartment_is_bright_and_corridor_is_dim(self):
         pygame.init()
         apartment = pygame.Surface((480, 270))
@@ -71,13 +89,100 @@ class FlashlightTests(unittest.TestCase):
         corridor.fill((255, 255, 255))
         player = pygame.Rect(100, 160, 32, 56)
         flicker = CorridorFlicker()
+        bulb_flicker = ApartmentBulbFlicker()
 
-        apply_lighting(apartment, "mieszkanie", player, 0, self.flashlight, self.state, flicker)
+        apply_lighting(
+            apartment, "mieszkanie", player, 0, self.flashlight, self.state, flicker,
+            bulb_flicker=bulb_flicker,
+        )
         apply_lighting(corridor, "klatka", player, 0, self.flashlight, self.state, flicker)
 
-        self.assertEqual(apartment.get_at((10, 10)).r, 255)
+        window_light = apartment.get_at((238, 170)).r
+        room_light = apartment.get_at((470, 200)).r
+        self.assertGreater(window_light, 200)
+        self.assertGreater(window_light, room_light)
+        self.assertGreaterEqual(room_light, 100)
+        self.assertLess(room_light, 255)
         self.assertGreater(corridor.get_at((10, 10)).r, 0)
         self.assertLess(corridor.get_at((10, 10)).r, 255)
+
+    def test_apartment_bulb_is_a_weaker_secondary_light(self):
+        pygame.init()
+        bulb_off = pygame.Surface((480, 270))
+        bulb_on = pygame.Surface((480, 270))
+        bulb_off.fill((255, 255, 255))
+        bulb_on.fill((255, 255, 255))
+        player = pygame.Rect(100, 160, 32, 56)
+        off = ApartmentBulbFlicker()
+        on = ApartmentBulbFlicker()
+        off.brightness = 0.0
+        on.brightness = 1.0
+
+        apply_lighting(
+            bulb_off, "mieszkanie", player, 0, self.flashlight, self.state, CorridorFlicker(),
+            bulb_flicker=off,
+        )
+        apply_lighting(
+            bulb_on, "mieszkanie", player, 0, self.flashlight, self.state, CorridorFlicker(),
+            bulb_flicker=on,
+        )
+
+        bulb_off_light = bulb_off.get_at((400, 55)).r
+        bulb_on_light = bulb_on.get_at((400, 55)).r
+        window_off_light = bulb_off.get_at((238, 170)).r
+        window_on_light = bulb_on.get_at((238, 170)).r
+        self.assertGreater(bulb_on_light, bulb_off_light)
+        self.assertLessEqual(bulb_on_light - bulb_off_light, 42)
+        self.assertEqual(window_on_light, window_off_light)
+
+    def test_flashlight_adds_to_the_apartment_window_light(self):
+        pygame.init()
+        window_only = pygame.Surface((480, 270))
+        window_and_flashlight = pygame.Surface((480, 270))
+        window_only.fill((255, 255, 255))
+        window_and_flashlight.fill((255, 255, 255))
+        player = pygame.Rect(100, 160, 32, 56)
+        bulb = ApartmentBulbFlicker()
+        bulb.brightness = 0.0
+
+        apply_lighting(
+            window_only, "mieszkanie", player, 0, self.flashlight, self.state, CorridorFlicker(),
+            bulb_flicker=bulb,
+        )
+
+        self.state.inventory.append("flashlight")
+        self.flashlight.toggle(self.state)
+        apply_lighting(
+            window_and_flashlight, "mieszkanie", player, 0, self.flashlight, self.state, CorridorFlicker(),
+            bulb_flicker=bulb,
+        )
+
+        window_light = window_only.get_at((238, 170)).r
+        combined_light = window_and_flashlight.get_at((238, 170)).r
+        self.assertGreater(combined_light, window_light)
+
+    def test_apartment_window_light_tracks_the_camera(self):
+        pygame.init()
+        fixed_camera = pygame.Surface((480, 270))
+        scrolled_camera = pygame.Surface((480, 270))
+        fixed_camera.fill((255, 255, 255))
+        scrolled_camera.fill((255, 255, 255))
+        player = pygame.Rect(100, 160, 32, 56)
+        bulb = ApartmentBulbFlicker()
+        bulb.brightness = 0.0
+
+        apply_lighting(
+            fixed_camera, "mieszkanie", player, 0, self.flashlight, self.state, CorridorFlicker(),
+            bulb_flicker=bulb,
+        )
+        apply_lighting(
+            scrolled_camera, "mieszkanie", player, 200, self.flashlight, self.state, CorridorFlicker(),
+            bulb_flicker=bulb,
+        )
+
+        fixed_window_light = fixed_camera.get_at((238, 170)).r
+        scrolled_window_light = scrolled_camera.get_at((38, 170)).r
+        self.assertEqual(fixed_window_light, scrolled_window_light)
 
     def test_flashlight_cone_reveals_dark_corridor(self):
         pygame.init()
