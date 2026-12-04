@@ -18,5 +18,26 @@
       "spawn": "from_pokoj7",
       "label": "Piwnica"
     }
+  ],
+  "objects": [
+    {
+      "id": "lozko_pokoj7",
+      "type": "examine",
+      "x": 160,
+      "label": "Łóżko",
+      "sprite": "obj_lozko",
+      "size": [
+        60,
+        30
+      ],
+      "text": "Posłane. Poduszka jest wciąż wgnieciona."
+    },
+    {
+      "id": "n10",
+      "type": "note",
+      "x": 300,
+      "label": "Kartka na podłodze",
+      "note": "n10"
+    }
   ]
 }

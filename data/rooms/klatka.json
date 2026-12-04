@@ -32,5 +32,33 @@
       "spawn": "from_klatka",
       "label": "Pralnia (na dół)"
     }
+  ],
+  "objects": [
+    {
+      "id": "n03",
+      "type": "note",
+      "x": 260,
+      "label": "Ogłoszenie",
+      "note": "n03"
+    },
+    {
+      "id": "wneka_klatka",
+      "type": "hide",
+      "x": 600,
+      "label": "Wnęka za skrzynkami"
+    },
+    {
+      "id": "napis_klatka",
+      "type": "examine",
+      "x": 700,
+      "label": "Napis na ścianie",
+      "sprite": "prop_wall",
+      "size": [
+        64,
+        32
+      ],
+      "y": 130,
+      "text": "Ktoś nabazgrał na ścianie kilka słów. Po rosyjsku."
+    }
   ]
 }

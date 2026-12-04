@@ -14,8 +14,12 @@ class Player:
         self.facing = 1
         self.moving = False
         self.anim = 0.0
+        self.hidden = False
 
     def update(self, dt: float, axis: int, room_width: int) -> None:
+        if self.hidden:
+            self.moving = False
+            return
         self.moving = axis != 0
         if self.moving:
             self.facing = axis
@@ -31,6 +35,8 @@ class Player:
         return pygame.Rect(int(self.x) - CELL[0] // 2, FLOOR_Y - CELL[1], *CELL)
 
     def draw(self, surface: pygame.Surface, cam_x: int) -> None:
+        if self.hidden:
+            return
         frames = assets.frames("player", CELL, FRAME_COUNT, (170, 60, 60), "ja")
         index = 2 + int(self.anim * 10) % 6 if self.moving else int(self.anim * 2) % 2
         sprite = frames[index]

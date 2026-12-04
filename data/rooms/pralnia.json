@@ -23,7 +23,46 @@
       "x": 820,
       "to": "piwnica",
       "spawn": "from_pralnia",
-      "label": "Piwnica"
+      "label": "Piwnica",
+      "requires": "key_cellar",
+      "locked_text": "Drzwi do piwnicy są zamknięte na klucz."
+    }
+  ],
+  "objects": [
+    {
+      "id": "n07",
+      "type": "note",
+      "x": 220,
+      "label": "Kartka w pralni",
+      "note": "n07"
+    },
+    {
+      "id": "kosz_pralnia",
+      "type": "container",
+      "x": 330,
+      "label": "Kosz na pranie",
+      "item": "battery",
+      "text": "Wilgotne ubrania. Coś twardego na dnie."
+    },
+    {
+      "id": "fuse_b",
+      "type": "pickup",
+      "x": 450,
+      "label": "Bezpiecznik",
+      "item": "fuse_b"
+    },
+    {
+      "id": "n08",
+      "type": "note",
+      "x": 560,
+      "label": "Notatka konserwatora",
+      "note": "n08"
+    },
+    {
+      "id": "pralka_pralnia",
+      "type": "hide",
+      "x": 680,
+      "label": "Za pralkami"
     }
   ]
 }

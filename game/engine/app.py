@@ -32,7 +32,7 @@ class App:
         if any(e.type == pygame.QUIT for e in events):
             self.running = False
         self.input.update(events)
-        if self.input.pressed("quit"):
+        if self.input.pressed("quit") and self.scene.on_escape():
             self.running = False
         if self.input.pressed("reload_assets"):
             assets.reload()

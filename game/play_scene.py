@@ -5,33 +5,62 @@ from .engine import assets
 from .engine.config import HEIGHT, START_ROOM, START_SPAWN, WIDTH
 from .engine.scene import Scene
 from .mechanics.player import Player
-from .world.loader import load_rooms
+from .ui.dialogue_box import DialogueBox
+from .ui.hud import draw_hud
+from .ui.notebook import Notebook
+from .world.interactions import has_item, interact
+from .world.loader import load_content, load_rooms
 
 FADE_TIME = 0.25
-INTERACT_REACH = 12  # o ile pikseli poza drzwi można stać, żeby ich użyć
+REACH = 12  # o ile pikseli poza obiekt można stać, żeby go użyć
 
 
 class PlayScene(Scene):
     def __init__(self, app):
         super().__init__(app)
-        self.rooms = load_rooms()
+        self.content = load_content()
+        self.rooms = load_rooms(self.content)
         self.room = self.rooms[START_ROOM]
         self.app.state.room = self.room.id
         self.player = Player(self.room.spawns[START_SPAWN])
+        self.dialogue = DialogueBox()
+        self.notebook = Notebook(self.content)
+        self.hiding_in = None  # id kryjówki, w której siedzi gracz
         self.cam_x = 0
         self.fade = 0.0
         self.transition = None  # {"phase": "out"|"in", "door": Door}
         self._update_camera()
 
+    # --- pomocnicze -------------------------------------------------------------------------
+
     def _update_camera(self) -> None:
         self.cam_x = int(max(0, min(self.room.width - WIDTH, self.player.x - WIDTH / 2)))
 
-    def _door_in_reach(self):
-        zone = self.player.rect.inflate(INTERACT_REACH * 2, 0)
-        for door in self.room.doors:
-            if zone.colliderect(door.rect):
-                return door
-        return None
+    def _in_reach(self, rect: pygame.Rect) -> bool:
+        p = self.player.rect
+        return p.left - REACH < rect.right and p.right + REACH > rect.left
+
+    def _target(self):
+        """Najbliższy obiekt lub drzwi w zasięgu: ("object"|"door", rzecz) albo None."""
+        flags = self.app.state.flags
+        if self.hiding_in:
+            obj = next(o for o in self.room.objects if o.id == self.hiding_in)
+            return ("object", obj)
+        candidates = [("object", o) for o in self.room.objects if o.visible(flags) and self._in_reach(o.rect)]
+        candidates += [("door", d) for d in self.room.doors if self._in_reach(d.rect)]
+        if not candidates:
+            return None
+        return min(candidates, key=lambda c: abs(c[1].rect.centerx - self.player.x))
+
+    def _prompt(self, target) -> str:
+        kind, thing = target
+        verbs = self.content.texts["verbs"]
+        if kind == "door":
+            return f"[E] {verbs['door']}: {thing.label}"
+        if thing.type == "hide":
+            verb = verbs["hide_out"] if self.hiding_in else verbs["hide_in"]
+            return f"[E] {verb}: {thing.label}" if not self.hiding_in else f"[E] {verb}"
+        return f"[E] {verbs[thing.type]}: {thing.label}"
 
     def _enter(self, door) -> None:
         self.room = self.rooms[door.to]
@@ -39,6 +68,50 @@ class PlayScene(Scene):
         self.player.x = self.room.spawns[door.spawn]
         self._update_camera()
         self.app.bus.emit("room_entered", room=self.room.id)
+
+    def _use_door(self, door) -> None:
+        state, texts = self.app.state, self.content.texts
+        unlocked = f"unlocked:{self.room.id}:{door.to}"
+        if door.requires and unlocked not in state.flags:
+            if has_item(state, door.requires):
+                state.flags.add(unlocked)
+                name = self.content.items[door.requires]["name"]
+                self.dialogue.show([texts["door_unlocked"].format(name=name)])
+            else:
+                self.dialogue.show([door.locked_text or texts["door_locked"]])
+            return
+        self.transition = {"phase": "out", "door": door}
+
+    def _use_object(self, obj) -> None:
+        outcome = interact(obj, self.app.state, self.app.bus, self.content)
+        if outcome.toggle_hide:
+            self._toggle_hide(obj)
+        if outcome.messages:
+            self.dialogue.show(outcome.messages)
+        if outcome.read_note:
+            self.notebook.show(self.app.state, outcome.read_note)
+
+    def _toggle_hide(self, obj) -> None:
+        if self.hiding_in:
+            self.hiding_in = None
+            self.player.hidden = False
+            self.app.bus.emit("hide_ended", id=obj.id)
+        else:
+            self.hiding_in = obj.id
+            self.player.hidden = True
+            self.player.x = obj.rect.centerx
+            self.app.bus.emit("hide_started", id=obj.id)
+
+    # --- pętla ------------------------------------------------------------------------------
+
+    def on_escape(self) -> bool:
+        if self.notebook.open:
+            self.notebook.close()
+            return False
+        if self.dialogue.active:
+            self.dialogue.close()
+            return False
+        return True
 
     def update(self, dt: float) -> None:
         inp = self.app.input
@@ -54,24 +127,47 @@ class PlayScene(Scene):
                     self.transition = None
             return
 
+        if self.notebook.open:
+            if inp.pressed("notebook") or inp.pressed("interact"):
+                self.notebook.close()
+            else:
+                self.notebook.handle(inp, self.app.state)
+            return
+        if self.dialogue.active:
+            if inp.pressed("interact"):
+                self.dialogue.advance()
+            return
+        if inp.pressed("notebook"):
+            self.notebook.show(self.app.state)
+            return
+
         self.player.update(dt, inp.axis(), self.room.width)
         self._update_camera()
-        door = self._door_in_reach()
-        if door and inp.pressed("interact"):
-            self.transition = {"phase": "out", "door": door}
+        target = self._target()
+        if not target:
+            return
+        kind, thing = target
+        wants_hide = inp.pressed("hide") and kind == "object" and thing.type == "hide"
+        if inp.pressed("interact") or wants_hide:
+            self._use_door(thing) if kind == "door" else self._use_object(thing)
 
     def draw(self, surface: pygame.Surface) -> None:
+        state = self.app.state
         self.room.draw_background(surface, self.cam_x)
         self.room.draw_doors(surface, self.cam_x)
+        self.room.draw_objects(surface, self.cam_x, state.flags, self.hiding_in)
         self.player.draw(surface, self.cam_x)
 
-        door = None if self.transition else self._door_in_reach()
-        if door:
-            label = assets.text(f"[E] {door.label}", size=10)
-            surface.blit(label, (door.rect.centerx - self.cam_x - label.get_width() // 2, door.rect.y - 12))
+        busy = self.transition or self.dialogue.active or self.notebook.open
+        target = None if busy else self._target()
+        if target:
+            label = assets.text(self._prompt(target), size=10)
+            rect = target[1].rect
+            surface.blit(label, (rect.centerx - self.cam_x - label.get_width() // 2, rect.y - 14))
 
-        surface.blit(assets.text(self.room.name, size=10), (6, 6))
-        surface.blit(assets.text("A/D ruch, E interakcja, F5 odśwież grafiki, Esc wyjście", (150, 150, 150), 10), (6, HEIGHT - 14))
+        draw_hud(surface, state, self.content, self.room.name)
+        self.dialogue.draw(surface)
+        self.notebook.draw(surface, state)
 
         if self.fade > 0:
             veil = pygame.Surface((WIDTH, HEIGHT))

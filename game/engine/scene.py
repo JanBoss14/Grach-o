@@ -9,3 +9,7 @@ class Scene:
 
     def draw(self, surface) -> None:
         pass
+
+    def on_escape(self) -> bool:
+        """Esc: zwróć True, żeby zamknąć grę; False, jeśli scena sama obsłużyła klawisz (np. zamknęła menu)."""
+        return True

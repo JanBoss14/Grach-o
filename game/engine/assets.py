@@ -30,19 +30,28 @@ def reload() -> None:
     _fonts.clear()
 
 
+def _font_path():
+    """assets/fonts/main.ttf (docelowo pikselowy), a bez niego czcionka systemowa z polskimi znakami."""
+    ttf = ASSETS_DIR / "fonts" / "main.ttf"
+    if ttf.exists():
+        return str(ttf), False
+    return pygame.font.match_font("arial,helvetica,dejavusans,liberationsans,verdana"), True
+
+
 def font(size: int = 10) -> pygame.font.Font:
     if size not in _fonts:
-        ttf = ASSETS_DIR / "fonts" / "main.ttf"
-        _fonts[size] = pygame.font.Font(str(ttf) if ttf.exists() else None, size)
+        path, _ = _font_path()
+        _fonts[size] = pygame.font.Font(path, size)  # path=None -> domyślna czcionka pygame
     return _fonts[size]
 
 
 def text(string: str, color=(230, 230, 230), size: int = 10, outline=(0, 0, 0)) -> pygame.Surface:
     key = ("text", string, color, size, outline)
     if key not in _cache:
-        base = font(size).render(string, False, color)
+        smooth = _font_path()[1]  # czcionka systemowa wygładzamy, pikselową (main.ttf) nie
+        base = font(size).render(string, smooth, color)
         if outline:
-            shadow = font(size).render(string, False, outline)
+            shadow = font(size).render(string, smooth, outline)
             surf = pygame.Surface((base.get_width() + 2, base.get_height() + 2), pygame.SRCALPHA)
             for dx, dy in ((0, 1), (2, 1), (1, 0), (1, 2)):
                 surf.blit(shadow, (dx, dy))
@@ -72,7 +81,7 @@ def _fit(img: pygame.Surface, size) -> pygame.Surface:
 
 def image(name: str, size, color=(90, 90, 90), label: str | None = None) -> pygame.Surface:
     """Obraz o rozmiarze `size`; z pliku, a jeśli go nie ma, prostokąt zastępczy."""
-    key = ("img", name, tuple(size))
+    key = ("img", name, tuple(size), tuple(color), label)
     if key not in _cache:
         path = find(name)
         if path:
@@ -84,7 +93,7 @@ def image(name: str, size, color=(90, 90, 90), label: str | None = None) -> pyga
 
 def frames(name: str, cell, count: int, color=(90, 90, 90), label: str | None = None) -> list[pygame.Surface]:
     """Klatki z arkusza w jednym wierszu (cell = (szer, wys)); bez pliku: `count` razy prostokąt."""
-    key = ("frames", name, tuple(cell), count)
+    key = ("frames", name, tuple(cell), count, tuple(color), label)
     if key not in _cache:
         path = find(name)
         if path:

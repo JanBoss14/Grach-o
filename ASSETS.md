@@ -7,7 +7,7 @@ Wymiary w pikselach logicznych (ekran 480x270, w grze skalowany x4). Do gry traf
 - **Tła:** generuj 1920x1088, skrypt kadruje do 1920x1080 i zmniejsza 4x do 480x270. Pokój wieloekranowy (960 szer.) to dwa osobne obrazy 1920x1088 sklejone obok siebie. W promptach drugiego ekranu opisz, że lewa krawędź ma pasować do prawej krawędzi pierwszego.
 - **Sprite'y postaci i rekwizyty:** generuj pojedynczo (jedna poza = jeden obraz) w 1024x1024 na zielonym tle. Skrypt wycina tło, przycina do zawartości, skaluje do komórki z tabeli i składa klatki w spritesheet. Nie generuj całego arkusza naraz, bo ChatGPT nie utrzyma stałych odstępów.
 - **Przedmioty 16x16 i ikony UI:** generuj w 512x512, skrypt zmniejsza.
-- **Interfejs (`note_paper`, `dialogue_box`):** 1600x1120 (podzielne przez 16), skrypt skaluje do 200x140 lub 440x60 po przycięciu.
+- **Interfejs (`note_paper`, `dialogue_box`):** 1600x1120 (podzielne przez 16), skrypt skaluje do 260x180 lub 440x60 po przycięciu.
 - Wspólny opis stylu w każdym prompcie: „dark pixel art, 2D side view, desaturated winter palette, grimy Soviet panel block apartment, Lone Survivor mood”.
 - Przezroczystość: sprite generować na jednolitym zielonym tle, skrypt wycina kolor.
 - Postać i gracz: ten sam układ klatek w jednym wierszu (spritesheet), klatki obok siebie, bez odstępów.
@@ -47,13 +47,24 @@ Szerokość = 480 × liczba ekranów, wysokość 270. Podłoga na wysokości y=2
 | `prop_wall.png` (pod graffiti) | 64x32 | 1 |
 | `prop_calendar.png` | 16x24 | 1 |
 
+Obiekty interaktywne z `data/rooms/*.json` (pole `sprite`; gdy go nie ma: `item_<przedmiot>` dla podnoszonych, `obj_<id>` dla reszty):
+
+| Plik | Komórka | Klatki | Użycie |
+|---|---|---|---|
+| `prop_wardrobe.png` | 40x72 | 2 (zamknięta, otwarta / ktoś w środku) | szafy, skrzynie, kryjówki |
+| `obj_okno.png` | 32x48 | 1 | okno w mieszkaniu |
+| `obj_lozko.png` | 60x30 | 1 | łóżko w pokoju 7 |
+| `prop_wall.png`, `prop_calendar.png`, `prop_mirror.png`, `prop_fusebox.png` | jak wyżej | wg tabeli | napis na ścianie, kalendarz, lustro, skrzynka bezpieczników |
+
+Nowy obiekt = nowy wpis w JSON pokoju, a plik graficzny `obj_<id>.png` (rozmiar z pola `size`) podmieni prostokąt automatycznie.
+
 Przesuwany przedmiot (zdarzenie niepokoju) używa tego samego sprite'a co oryginał, tylko w innym miejscu.
 
 ## UI (`assets/ui/`)
 | Plik | Wymiar | Klatki |
 |---|---|---|
 | `hud_battery.png` | 24x10 (komórka) | 5 (pusta..pełna) |
-| `note_paper.png` | 200x140 | 1 |
+| `note_paper.png` | 260x180 | 1 |
 | `dialogue_box.png` | 440x60 | 1 |
 | `prompt_e.png` | 12x12 | 1 |
 
