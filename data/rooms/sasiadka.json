@@ -1,0 +1,29 @@
+{
+  "id": "sasiadka",
+  "bg": "bg_sasiadka",
+  "name": "Mieszkanie sąsiadki",
+  "width": 960,
+  "color": [
+    66,
+    54,
+    50
+  ],
+  "spawns": {
+    "from_klatka": 116,
+    "from_lazienka": 816
+  },
+  "doors": [
+    {
+      "x": 100,
+      "to": "klatka",
+      "spawn": "from_sasiadka",
+      "label": "Klatka schodowa"
+    },
+    {
+      "x": 800,
+      "to": "lazienka",
+      "spawn": "from_sasiadka",
+      "label": "Łazienka"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "mieszkanie",
+  "bg": "bg_mieszkanie",
+  "name": "Mieszkanie",
+  "width": 960,
+  "color": [
+    58,
+    56,
+    62
+  ],
+  "spawns": {
+    "start": 100,
+    "from_klatka": 856
+  },
+  "doors": [
+    {
+      "x": 840,
+      "to": "klatka",
+      "spawn": "from_mieszkanie",
+      "label": "Klatka schodowa"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "piwnica",
+  "bg": "bg_piwnica",
+  "name": "Piwnica",
+  "width": 960,
+  "color": [
+    36,
+    40,
+    46
+  ],
+  "spawns": {
+    "from_pralnia": 116,
+    "from_pokoj7": 836
+  },
+  "doors": [
+    {
+      "x": 100,
+      "to": "pralnia",
+      "spawn": "from_piwnica",
+      "label": "Pralnia"
+    },
+    {
+      "x": 820,
+      "to": "pokoj7",
+      "spawn": "from_piwnica",
+      "label": "Drzwi nr 7"
+    }
+  ]
+}

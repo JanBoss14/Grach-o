@@ -1,0 +1,36 @@
+{
+  "id": "klatka",
+  "bg": "bg_klatka",
+  "name": "Klatka schodowa",
+  "width": 960,
+  "color": [
+    48,
+    60,
+    58
+  ],
+  "spawns": {
+    "from_mieszkanie": 116,
+    "from_sasiadka": 456,
+    "from_pralnia": 836
+  },
+  "doors": [
+    {
+      "x": 100,
+      "to": "mieszkanie",
+      "spawn": "from_klatka",
+      "label": "Twoje mieszkanie"
+    },
+    {
+      "x": 440,
+      "to": "sasiadka",
+      "spawn": "from_klatka",
+      "label": "Mieszkanie sąsiadki"
+    },
+    {
+      "x": 820,
+      "to": "pralnia",
+      "spawn": "from_klatka",
+      "label": "Pralnia (na dół)"
+    }
+  ]
+}

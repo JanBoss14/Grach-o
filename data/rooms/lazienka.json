@@ -1,0 +1,22 @@
+{
+  "id": "lazienka",
+  "bg": "bg_lazienka",
+  "name": "Łazienka",
+  "width": 480,
+  "color": [
+    52,
+    64,
+    68
+  ],
+  "spawns": {
+    "from_sasiadka": 76
+  },
+  "doors": [
+    {
+      "x": 60,
+      "to": "sasiadka",
+      "spawn": "from_lazienka",
+      "label": "Mieszkanie sąsiadki"
+    }
+  ]
+}
