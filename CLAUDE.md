@@ -7,6 +7,9 @@ Gra 2D psychological horror (side-scroller), Python 3.11+ i pygame-ce. Temat hac
 - Rozdzielczość wewnętrzna 480x270, skalowanie x4 (nearest-neighbor, okno 1920x1080). Wszystkie współrzędne w pikselach logicznych.
 - Dane w JSON (`data/`), nie w kodzie: pokoje, teksty, przedmioty, notatki, zagadki, zakończenia, zdarzenia niepokoju.
 - Obrazy i dźwięki ładujemy tylko przez `game/engine/assets.py`. Brak pliku w `assets/` = kolorowy prostokąt z etykietą (dźwięk: cisza), nigdy wyjątek. Pliki z `assets/` podmieniają prostokąty automatycznie.
+- Python 3.12 w `.venv` (`pip install -r requirements.txt`). Python 3.15 nie ma jeszcze paczek pygame-ce.
+- `assets.py` szuka pliku po nazwie w `assets/images`, `sprites`, `ui` i skaluje go, jeśli rozmiar się różni. F5 w grze odświeża grafiki.
+- `game/play_scene.py` jest współdzielony przez A i B. Zmiany w nim uzgadniamy na czacie.
 - Podział katalogów (nie edytujemy cudzych):
   - A (mechaniki): `game/engine/`, `game/mechanics/`
   - B (świat i treść): `game/world/`, `game/ui/`, `data/`

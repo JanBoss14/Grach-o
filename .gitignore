@@ -16,3 +16,5 @@ build/
 saves/
 assets/_raw/
 *.log
+
+.venv*/
