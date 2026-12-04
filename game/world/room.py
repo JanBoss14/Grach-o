@@ -61,12 +61,23 @@ class Room:
             index = int(round((positions or {}).get(f"{self.id}>{door.to}", 0.0)))
             surface.blit(frames[min(index, len(frames) - 1)], (door.x - cam_x, door.rect.y))
 
-    def draw_objects(self, surface: pygame.Surface, cam_x: int, flags: set[str], hiding_in: str | None = None) -> None:
+    def draw_objects(
+        self,
+        surface: pygame.Surface,
+        cam_x: int,
+        flags: set[str],
+        hiding_in: str | None = None,
+        anim: dict[str, float] | None = None,
+    ) -> None:
+        """anim: id obiektu -> klatka animacji (dla obiektów z więcej niż 2 klatkami, np. szafy)."""
         for obj in self.objects:
             if not obj.visible(flags):
                 continue
             if obj.baked and obj.frame(flags, hiding_in) == 0:
                 continue  # obiekt namalowany na tle; rysujemy dopiero stan "otwarty"
             frames = assets.frames(obj.sprite, obj.size, obj.frames, obj.color, obj.label)
-            sprite = frames[min(obj.frame(flags, hiding_in), len(frames) - 1)]
+            index = obj.frame(flags, hiding_in)
+            if obj.frames > 2:
+                index = int(round((anim or {}).get(obj.id, 0 if obj.type == "container" else index * (obj.frames - 1))))
+            sprite = frames[max(0, min(index, len(frames) - 1))]
             surface.blit(sprite, (obj.rect.x - cam_x, obj.rect.y))

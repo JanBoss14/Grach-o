@@ -16,6 +16,7 @@ from .world.room import DOOR_FRAMES
 
 FADE_TIME = 0.25
 REACH = 12  # o ile pikseli poza obiekt można stać, żeby go użyć
+CONTAINER_OPEN_TIME = 2.5  # s, tyle otwarta stoi szafa, zanim sama się zamknie
 DOOR_FPS = 14  # klatek animacji drzwi na sekundę
 DOOR_FADE_AT = 5.0  # od której klatki drzwi zaczyna się zaciemnienie
 DOOR_HIDE_AT = 3.0  # od której klatki gracz "wchodzi" w drzwi i znika
@@ -41,6 +42,8 @@ class PlayScene(Scene):
         self.transition = None  # {"phase": "open"|"out"|"in", "door": Door}
         self.door_pos: dict[str, float] = {}  # klatka animacji drzwi wg klucza "pokój>cel"
         self.door_dir: dict[str, int] = {}  # +1 otwierają się, -1 zamykają się
+        self.obj_timer: dict[str, float] = {}  # szafy-kontenery: ile sekund jeszcze stoją otwarte
+        self.obj_pos: dict[str, float] = {}  # klatka animacji obiektów wieloklatkowych (szafy) wg id
         self._update_camera()
 
     # --- pomocnicze -------------------------------------------------------------------------
@@ -84,6 +87,21 @@ class PlayScene(Scene):
             self.door_pos[key] = pos
             if pos in (0.0, DOOR_FRAMES - 1.0):
                 del self.door_dir[key]
+
+    def _update_objects(self, dt: float) -> None:
+        flags = self.app.state.flags
+        for obj in self.room.objects:
+            if obj.frames <= 2:
+                continue
+            last = obj.frames - 1.0
+            if obj.type == "container":  # po otwarciu zamyka się sama
+                self.obj_timer[obj.id] = max(0.0, self.obj_timer.get(obj.id, 0.0) - dt)
+                target = last if self.obj_timer[obj.id] > 0 else 0.0
+            else:
+                target = last * obj.frame(flags, self.hiding_in)
+            pos = self.obj_pos.get(obj.id, 0.0 if obj.type == "container" else target)
+            step = DOOR_FPS * dt
+            self.obj_pos[obj.id] = min(target, pos + step) if pos < target else max(target, pos - step)
 
     def _enter(self, door) -> None:
         old = self.room
@@ -133,6 +151,8 @@ class PlayScene(Scene):
             self.puzzle = create_puzzle(obj.id, self.content.puzzles[obj.id], self.app.state)
             return
         outcome = interact(obj, self.app.state, self.app.bus, self.content)
+        if obj.type == "container" and obj.frames > 2:
+            self.obj_timer[obj.id] = CONTAINER_OPEN_TIME
         if outcome.toggle_hide:
             self._toggle_hide(obj)
         if outcome.messages:
@@ -168,6 +188,7 @@ class PlayScene(Scene):
     def update(self, dt: float) -> None:
         inp = self.app.input
         self._update_doors(dt)
+        self._update_objects(dt)
         if inp.pressed("flashlight"):
             self.flashlight.toggle(self.app.state)
         self.flashlight.update(dt, self.app.state)
@@ -232,7 +253,7 @@ class PlayScene(Scene):
         state = self.app.state
         self.room.draw_background(surface, self.cam_x)
         self.room.draw_doors(surface, self.cam_x, self.door_pos)
-        self.room.draw_objects(surface, self.cam_x, state.flags, self.hiding_in)
+        self.room.draw_objects(surface, self.cam_x, state.flags, self.hiding_in, self.obj_pos)
         walking_in = (
             self.transition
             and self.transition["phase"] in ("open", "out")

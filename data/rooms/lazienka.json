@@ -2,50 +2,58 @@
   "id": "lazienka",
   "bg": "bg_lazienka",
   "name": "Łazienka",
-  "width": 480,
+  "width": 584,
   "color": [
     52,
     64,
     68
   ],
   "spawns": {
-    "from_sasiadka": 76
+    "from_sasiadka": 505
   },
   "doors": [
     {
-      "x": 60,
+      "x": 463,
+      "y": 235,
       "to": "sasiadka",
       "spawn": "from_lazienka",
-      "label": "Mieszkanie sąsiadki"
+      "label": "Mieszkanie sąsiadki",
+      "size": [
+        85,
+        160
+      ]
     }
   ],
   "objects": [
     {
       "id": "n06",
       "type": "note",
-      "x": 160,
+      "x": 185,
       "label": "Kartka na lusterku",
-      "note": "n06"
+      "note": "n06",
+      "y": 156
     },
     {
       "id": "lustro_lazienka",
       "type": "examine",
-      "x": 280,
+      "x": 164,
       "label": "Lustro",
       "sprite": "prop_mirror",
       "size": [
-        32,
-        48
+        62,
+        81
       ],
-      "y": 190,
-      "text": "W lustrze widzisz siebie. Chyba."
+      "y": 148,
+      "text": "W lustrze widzisz siebie. Chyba.",
+      "baked": true
     },
     {
       "id": "fuse_a",
       "type": "pickup",
-      "x": 400,
+      "x": 412,
       "label": "Bezpiecznik",
-      "item": "fuse_a"
+      "item": "fuse_a",
+      "y": 177
     }
   ]
 }

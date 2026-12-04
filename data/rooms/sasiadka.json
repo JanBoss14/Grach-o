@@ -32,16 +32,17 @@
     {
       "id": "szafa_sasiadka",
       "type": "container",
-      "x": 12,
+      "x": 461,
       "label": "Szafa sąsiadki",
       "item": "key_cellar",
       "text": "Pachnie naftaliną.",
-      "y": 228,
+      "y": 232,
       "size": [
-        84,
-        120
+        108,
+        140
       ],
-      "baked": true
+      "frames": 8,
+      "sprite": "prop_szafa"
     },
     {
       "id": "n04",
@@ -62,7 +63,7 @@
     {
       "id": "kalendarz_sasiadka",
       "type": "examine",
-      "x": 418,
+      "x": 428,
       "label": "Kalendarz",
       "sprite": "kalendarz",
       "size": [
