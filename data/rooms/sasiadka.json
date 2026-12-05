@@ -2,25 +2,27 @@
   "id": "sasiadka",
   "bg": "bg_sasiadka",
   "name": "Mieszkanie sąsiadki",
-  "width": 960,
+  "width": 915,
   "color": [
     66,
     54,
     50
   ],
   "spawns": {
-    "from_klatka": 116,
-    "from_lazienka": 816
+    "from_klatka": 179,
+    "from_lazienka": 876
   },
   "doors": [
     {
-      "x": 100,
+      "x": 147,
+      "y": 213,
       "to": "klatka",
       "spawn": "from_sasiadka",
       "label": "Klatka schodowa"
     },
     {
-      "x": 800,
+      "x": 844,
+      "y": 213,
       "to": "lazienka",
       "spawn": "from_sasiadka",
       "label": "Łazienka"
@@ -30,34 +32,43 @@
     {
       "id": "szafa_sasiadka",
       "type": "container",
-      "x": 250,
+      "x": 461,
       "label": "Szafa sąsiadki",
       "item": "key_cellar",
-      "text": "Pachnie naftaliną."
+      "text": "Pachnie naftaliną.",
+      "y": 232,
+      "size": [
+        108,
+        140
+      ],
+      "frames": 8,
+      "sprite": "prop_szafa"
     },
     {
       "id": "n04",
       "type": "note",
-      "x": 380,
+      "x": 300,
       "label": "Zapiski sąsiadki",
-      "note": "n04"
+      "note": "n04",
+      "y": 213
     },
     {
       "id": "n05",
       "type": "note",
-      "x": 500,
+      "x": 752,
       "label": "Kartka przy telefonie",
-      "note": "n05"
+      "note": "n05",
+      "y": 197
     },
     {
       "id": "kalendarz_sasiadka",
       "type": "examine",
-      "x": 620,
+      "x": 428,
       "label": "Kalendarz",
-      "sprite": "prop_calendar",
+      "sprite": "kalendarz",
       "size": [
-        16,
-        24
+        32,
+        48
       ],
       "y": 140,
       "text": "Kalendarz na kwiecień. Czerwonym kółkiem zaznaczono 17."

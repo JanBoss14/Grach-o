@@ -72,17 +72,20 @@
     {
       "id": "szafa_mieszkanie",
       "type": "container",
-      "x": 613,
+      "x": 601,
       "label": "Szafa",
       "size": [
-        77,
-        116
+        100,
+        130
       ],
       "y": 215,
-      "baked": true,
       "item": "battery",
-      "extra_items": ["flashlight"],
-      "text": "Skrzypiące drzwi szafy ustępują z trudem."
+      "extra_items": [
+        "flashlight"
+      ],
+      "text": "Skrzypiące drzwi szafy ustępują z trudem.",
+      "frames": 8,
+      "sprite": "prop_szafa"
     },
     {
       "id": "radio_mieszkanie",
@@ -94,6 +97,10 @@
         "…do wszystkich mieszkańców: budynek został w pełni ewakuowany. Nikogo już tam nie ma.",
         "…powtarzam: nikogo tam nie ma. Pod żadnym pozorem nie otwieraj drzwi numer siedem.",
         "(szum)  …nie otwieraj drzwi numer siedem…"
+      ],
+      "size": [
+        42,
+        32
       ]
     },
     {

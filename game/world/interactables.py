@@ -49,7 +49,7 @@ class Interactable:
         return not (self.type in ("pickup", "note") and f"taken:{self.id}" in flags)
 
     def frame(self, flags: set[str], hiding_in: str | None = None) -> int:
-        if self.id == hiding_in or f"opened:{self.id}" in flags:
+        if self.id == hiding_in or f"opened:{self.id}" in flags or (self.type == "radio" and f"on:{self.id}" in flags):
             return 1
         return 0
 

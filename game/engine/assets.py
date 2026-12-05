@@ -4,6 +4,9 @@ Plik szukamy po nazwie (bez rozszerzenia) w assets/images, sprites, ui, np. "bg_
 Jeśli rozmiar pliku różni się od oczekiwanego, obraz jest przeskalowany (można wkleić duży obraz bez obróbki).
 F5 w grze czyści cache i wczytuje pliki od nowa.
 """
+import io
+import subprocess
+
 import pygame
 
 from .config import ASSETS_DIR
@@ -116,3 +119,117 @@ def frames(name: str, cell, count: int, color=(90, 90, 90), label: str | None = 
         else:
             _cache[key] = [_placeholder(tuple(cell), color, label)] * count
     return _cache[key]
+
+
+class VideoPlayback:
+    """Dekoduje film klatka po klatce, bez wczytywania całego pliku do pamięci."""
+
+    def __init__(self, path, size):
+        self.frame: pygame.Surface | None = None
+        self.finished = False
+        self._size = tuple(size)
+        self._reader = None
+        self._audio_buffer = None
+        self._audio_started = False
+        self._frame_duration = 0.0
+        self._elapsed = 0.0
+        if not path.is_file():
+            self.finished = True
+            return
+
+        try:
+            import imageio_ffmpeg
+
+            self._reader = imageio_ffmpeg.read_frames(str(path), pix_fmt="rgb24")
+            metadata = next(self._reader)
+            self._source_size = tuple(metadata["size"])
+            self._frame_duration = 1.0 / max(float(metadata["fps"]), 1.0)
+            self._read_next()
+            if not self.finished:
+                self._start_audio(path)
+        except Exception:
+            self.finished = True
+            self.close()
+
+    def _start_audio(self, path) -> None:
+        try:
+            import imageio_ffmpeg
+
+            if not pygame.mixer.get_init():
+                pygame.mixer.init()
+            audio = subprocess.run(
+                [
+                    imageio_ffmpeg.get_ffmpeg_exe(),
+                    "-hide_banner",
+                    "-loglevel",
+                    "error",
+                    "-i",
+                    str(path),
+                    "-map",
+                    "0:a:0",
+                    "-vn",
+                    "-f",
+                    "wav",
+                    "-acodec",
+                    "pcm_s16le",
+                    "-ac",
+                    "2",
+                    "-ar",
+                    "44100",
+                    "pipe:1",
+                ],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                check=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            ).stdout
+            if not audio:
+                return
+            self._audio_buffer = io.BytesIO(audio)
+            pygame.mixer.music.load(self._audio_buffer, namehint="wav")
+            self._audio_started = True
+            pygame.mixer.music.play()
+        except Exception:
+            self._audio_buffer = None
+
+    def _read_next(self) -> bool:
+        try:
+            raw_frame = next(self._reader)
+            source = pygame.image.frombuffer(raw_frame, self._source_size, "RGB")
+            self.frame = pygame.transform.smoothscale(source, self._size)
+            return True
+        except StopIteration:
+            self.finished = True
+        except Exception:
+            self.finished = True
+        self.close()
+        return False
+
+    def update(self, dt: float) -> None:
+        if self.finished:
+            return
+        self._elapsed += max(0.0, dt)
+        while self._elapsed >= self._frame_duration:
+            self._elapsed -= self._frame_duration
+            if not self._read_next():
+                return
+
+    def close(self) -> None:
+        if self._audio_started:
+            try:
+                pygame.mixer.music.stop()
+            except Exception:
+                pass
+            self._audio_started = False
+        self._audio_buffer = None
+        reader, self._reader = self._reader, None
+        if reader is not None:
+            try:
+                reader.close()
+            except Exception:
+                pass
+
+
+def open_video(name: str, size) -> VideoPlayback:
+    """Otwiera film z assets/images; brak filmu lub dekodera kończy się bez wyjątku."""
+    return VideoPlayback(ASSETS_DIR / "images" / name, size)

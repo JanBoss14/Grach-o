@@ -65,6 +65,7 @@ def interact(obj: Interactable, state: GameState, bus: EventBus, content: Conten
     if obj.type == "radio":
         n = state.counters.get(obj.id, 0)
         state.counters[obj.id] = n + 1
+        flags.add(f"on:{obj.id}")  # po pierwszym włączeniu radio świeci
         bus.emit("radio_played", id=obj.id)
         return Outcome([obj.lines[n % len(obj.lines)]] if obj.lines else [])
 

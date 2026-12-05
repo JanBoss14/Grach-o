@@ -1,6 +1,6 @@
 from game.engine.app import App
-from game.play_scene import PlayScene
+from game.intro_scene import IntroScene
 
 
 if __name__ == "__main__":
-    App().run(PlayScene)
+    App().run(IntroScene)

@@ -23,9 +23,14 @@ class App:
     def run(self, scene_class) -> None:
         self.scene = scene_class(self)
         self.running = True
-        while self.running:
-            self.tick(self.clock.tick(FPS) / 1000.0)
-        pygame.quit()
+        try:
+            while self.running:
+                self.tick(self.clock.tick(FPS) / 1000.0)
+        finally:
+            close = getattr(self.scene, "close", None)
+            if close:
+                close()
+            pygame.quit()
 
     def tick(self, dt: float) -> None:
         events = pygame.event.get()

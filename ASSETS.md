@@ -18,7 +18,7 @@ Szerokość = 480 × liczba ekranów, wysokość 270. Podłoga na wysokości y=2
 | Plik | Wymiar | Ekranów |
 |---|---|---|
 | `bg_mieszkanie.png` | 960x270 | 2 |
-| `bg_klatka.png` | 960x270 | 2 |
+| `bg_klatka.png` | 948x270 | 2 (zszyte z korzytarz1/2) |
 | `bg_sasiadka.png` | 960x270 | 2 |
 | `bg_lazienka.png` | 480x270 | 1 |
 | `bg_pralnia.png` | 960x270 | 2 |
@@ -38,7 +38,9 @@ Szerokość = 480 × liczba ekranów, wysokość 270. Podłoga na wysokości y=2
 | Plik | Komórka | Klatki |
 |---|---|---|
 | `prop_door.png` | 66x112 | 8 (0 = zamknięte ... 7 = otwarte na oścież); używają go wszystkie drzwi |
+| `prop_door_korytarz.png` | 72x132 | 8 (jak wyżej); tylko drzwi na korytarzu (klatka), z `drzwi_korytarz_animacja.png` |
 | `prop_door7.png` (opcjonalnie) | 66x112 | 8 (jak wyżej); drzwi nr 7 mogą mieć własny wygląd (pole `sprite` w drzwiach w JSON) |
+| `prop_szafa.png` | 100x130 (rozmiar w JSON) | 8 (0 = zamknięta ... 7 otwarta na oścież); szafy w mieszkaniu i u sąsiadki, animowane przy otwieraniu |
 | `prop_wardrobe.png` (kryjówka) | 40x72 | 2 (zamknięta, ktoś w środku) |
 | `prop_mirror.png` | 32x48 | 2 (odbicie gracza, odbicie bez gracza) |
 | `prop_radio.png` | 24x16 | 2 (wyłączone, grające) |

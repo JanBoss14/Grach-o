@@ -2,67 +2,96 @@
   "id": "pralnia",
   "bg": "bg_pralnia",
   "name": "Pralnia",
-  "width": 960,
+  "width": 899,
   "color": [
     50,
     56,
     66
   ],
   "spawns": {
-    "from_klatka": 116,
-    "from_piwnica": 836
+    "from_klatka": 100,
+    "from_piwnica": 752
   },
   "doors": [
     {
-      "x": 100,
+      "x": 68,
       "to": "klatka",
       "spawn": "from_pralnia",
-      "label": "Klatka schodowa"
+      "label": "Klatka schodowa",
+      "y": 187,
+      "size": [
+        62,
+        106
+      ]
     },
     {
-      "x": 820,
+      "x": 715,
       "to": "piwnica",
       "spawn": "from_pralnia",
       "label": "Piwnica",
       "requires": "key_cellar",
-      "locked_text": "Drzwi do piwnicy są zamknięte na klucz."
+      "locked_text": "Drzwi do piwnicy są zamknięte na klucz.",
+      "y": 194,
+      "size": [
+        76,
+        114
+      ]
     }
   ],
   "objects": [
     {
       "id": "n07",
       "type": "note",
-      "x": 220,
+      "x": 30,
       "label": "Kartka w pralni",
-      "note": "n07"
+      "note": "n07",
+      "y": 170
     },
     {
       "id": "kosz_pralnia",
       "type": "container",
-      "x": 330,
+      "x": 354,
       "label": "Kosz na pranie",
       "item": "battery",
-      "text": "Wilgotne ubrania. Coś twardego na dnie."
+      "text": "Wilgotne ubrania. Coś twardego na dnie.",
+      "y": 258,
+      "size": [
+        70,
+        68
+      ],
+      "sprite": "prop_empty",
+      "frames": 1,
+      "baked": true
     },
     {
       "id": "fuse_b",
       "type": "pickup",
-      "x": 450,
+      "x": 208,
       "label": "Bezpiecznik",
-      "item": "fuse_b"
+      "item": "fuse_b",
+      "y": 114
     },
     {
       "id": "n08",
       "type": "note",
-      "x": 560,
+      "x": 600,
       "label": "Notatka konserwatora",
-      "note": "n08"
+      "note": "n08",
+      "y": 159
     },
     {
       "id": "pralka_pralnia",
       "type": "hide",
-      "x": 680,
-      "label": "Za pralkami"
+      "x": 155,
+      "label": "Za pralkami",
+      "y": 201,
+      "size": [
+        173,
+        66
+      ],
+      "sprite": "prop_empty",
+      "frames": 1,
+      "baked": true
     }
   ]
 }
