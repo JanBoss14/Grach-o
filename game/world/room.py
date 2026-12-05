@@ -97,6 +97,15 @@ class Room:
             if obj.shows_items and index >= obj.frames - 2:
                 self._draw_loot(surface, obj, cam_x, flags)
 
+    def draw_foreground(self, surface: pygame.Surface, cam_x: int) -> None:
+        if self.id != "pralnia":
+            return
+        basket = next((obj for obj in self.objects if obj.id == "kosz_pralnia"), None)
+        if basket is None:
+            return
+        sprite = assets.image("kosz_na_pranie_layred_nad_gracza", basket.size)
+        surface.blit(sprite, (basket.rect.x - cam_x, basket.rect.y))
+
     def _draw_loot(self, surface: pygame.Surface, obj: Interactable, cam_x: int, flags: set[str]) -> None:
         """Przedmioty w otwartej szafie, z delikatnym pulsującym błyskiem, żeby było je widać w ciemności."""
         items = obj.remaining_items(flags)

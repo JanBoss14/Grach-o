@@ -82,12 +82,19 @@ class HudControlHintTests(unittest.TestCase):
         scene.app = SimpleNamespace(state=self.state)
         scene.content = load_content()
         scene.player = SimpleNamespace(
+            x=0,
             floor_y=0,
             height=0,
             facing=1,
             rect=pygame.Rect(0, 0, 10, 10),
             draw=lambda *_args: None,
         )
+        scene.ghost = SimpleNamespace(
+            draw=lambda *_args: None,
+            draw_eyes=lambda *_args: None,
+            danger=lambda *_args: 0,
+        )
+        scene.time = 0
         scene.room = SimpleNamespace(
             id="test_room",
             name="test room",
@@ -96,6 +103,7 @@ class HudControlHintTests(unittest.TestCase):
             draw_background=lambda *_args: None,
             draw_doors=lambda *_args: None,
             draw_objects=lambda *_args: None,
+            draw_foreground=lambda *_args: None,
         )
         scene.cam_x = 0
         scene.door_pos = {}
@@ -105,6 +113,7 @@ class HudControlHintTests(unittest.TestCase):
         scene.notebook = SimpleNamespace(open=False, draw=lambda *_args: None)
         scene.inventory_panel = SimpleNamespace(open=False, draw=lambda *_args: None)
         scene.puzzle = None
+        scene.jumpscare = None
         scene.hiding_in = None
         scene.fade = 0
         scene.flashlight = scene.corridor_flicker = scene.apartment_bulb_flicker = None

@@ -349,6 +349,7 @@ class PlayScene(Scene):
         )
         if not walking_in:
             self.player.draw(surface, self.cam_x)
+        self.room.draw_foreground(surface, self.cam_x)
         self.ghost.draw(surface, self.cam_x, self.room.floor_y, self.room.player_height)
 
         apply_lighting(
