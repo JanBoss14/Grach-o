@@ -16,6 +16,7 @@
   "battery_status": "Poziom baterii latarki: {battery}%.",
   "door_locked": "Zamknięte.",
   "door_unlocked": "Otwarto drzwi: {name}.",
+  "spider_reaction": "Pająk?! Skąd on się tu wziął? Serce wali mi jak młot.",
   "notes_counter": "Notatki: {n}/{total}",
   "notebook_title": "Notatnik",
   "notebook_empty": "Nie ma jeszcze żadnych notatek.",

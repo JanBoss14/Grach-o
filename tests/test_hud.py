@@ -114,6 +114,7 @@ class HudControlHintTests(unittest.TestCase):
         scene.inventory_panel = SimpleNamespace(open=False, draw=lambda *_args: None)
         scene.puzzle = None
         scene.jumpscare = None
+        scene.spider_scare = None
         scene.hiding_in = None
         scene.fade = 0
         scene.flashlight = SimpleNamespace(on=False)

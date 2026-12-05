@@ -9,6 +9,7 @@ from .mechanics.ghost import COOLDOWN_AFTER_CATCH, GHOST_START_GRACE, Ghost, Jum
 from .mechanics.flashlight import ApartmentBulbFlicker, CorridorFlicker, Flashlight, apply_lighting
 from .mechanics.player import Player
 from .mechanics.puzzles import create_puzzle
+from .mechanics.spider import SpiderJumpscare
 from .ui.dialogue_box import DialogueBox
 from .ui.hud import draw_hud, draw_target_prompt, get_control_hints
 from .ui.inventory import InventoryPanel
@@ -48,6 +49,7 @@ class PlayScene(Scene):
         self.ghost = Ghost()
         self.ghost.reset(cooldown=GHOST_START_GRACE)  # chwila spokoju na starcie gry
         self.jumpscare = None  # aktywny jumpscare po złapaniu przez zjawę
+        self.spider_scare = None
         self.time = 0.0
         self.corridor_flicker = CorridorFlicker()
         self.apartment_bulb_flicker = ApartmentBulbFlicker()
@@ -209,12 +211,20 @@ class PlayScene(Scene):
         if obj.id in self.content.puzzles and f"solved:{obj.id}" not in self.app.state.flags:
             self.puzzle = create_puzzle(obj.id, self.content.puzzles[obj.id], self.app.state)
             return
+        first_spider_open = (
+            self.room.id == "sasiadka"
+            and obj.id == "szafa_sasiadka"
+            and f"opened:{obj.id}" not in self.app.state.flags
+        )
         outcome = interact(obj, self.app.state, self.app.bus, self.content)
+        if first_spider_open:
+            self.dialogue.close()
+            self.spider_scare = SpiderJumpscare()
         if obj.type == "container" and obj.frames > 2:
             self.obj_timer[obj.id] = CONTAINER_OPEN_TIME
         if outcome.toggle_hide:
             self._toggle_hide(obj)
-        if outcome.messages:
+        if outcome.messages and not first_spider_open:
             self.dialogue.show(outcome.messages)
         if outcome.read_note:
             self.notebook.show(self.app.state, outcome.read_note)
@@ -263,6 +273,12 @@ class PlayScene(Scene):
             self.jumpscare.update(dt)
             if self.jumpscare.finished:
                 self._after_jumpscare()
+            return
+        if self.spider_scare:
+            self.spider_scare.update(dt)
+            if self.spider_scare.finished:
+                self.spider_scare = None
+                self.dialogue.show([self.content.texts["spider_reaction"]])
             return
         self._update_doors(dt)
         self._update_objects(dt)
@@ -395,6 +411,9 @@ class PlayScene(Scene):
 
         if self.jumpscare:
             self.jumpscare.draw(surface)
+            return
+        if self.spider_scare:
+            self.spider_scare.draw(surface)
             return
         if danger > 0.05:  # im bliżej zjawa, tym mocniej drży obraz
             amp = 2.4 * danger * danger

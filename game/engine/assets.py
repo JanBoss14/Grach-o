@@ -181,6 +181,23 @@ def component_frames(name: str, cell, count: int, color=(90, 90, 90), label: str
     return _cache[key]
 
 
+def component_images(name: str, min_component_area: int = 1) -> list[pygame.Surface]:
+    """Wycina połączone sylwetki z przezroczystego arkusza, od lewej do prawej."""
+    key = ("component_images", name, min_component_area)
+    if key not in _cache:
+        path = find(name)
+        if path:
+            sheet = _load(path)
+            components = pygame.mask.from_surface(sheet).connected_components()
+            rects = [component.get_bounding_rects()[0] for component in components]
+            rects = [rect for rect in rects if rect.width * rect.height >= min_component_area]
+            rects.sort(key=lambda rect: rect.centerx)
+            _cache[key] = [sheet.subsurface(rect).copy() for rect in rects]
+        else:
+            _cache[key] = []
+    return _cache[key]
+
+
 class VideoPlayback:
     """Dekoduje film klatka po klatce, bez wczytywania całego pliku do pamięci."""
 
