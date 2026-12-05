@@ -5,7 +5,7 @@ import pygame
 
 from .engine.config import HEIGHT, START_ROOM, START_SPAWN, WIDTH
 from .engine.scene import Scene
-from .mechanics.ghost import COOLDOWN_AFTER_CATCH, GHOST_START_GRACE, Ghost, Jumpscare, draw_danger_vignette
+from .mechanics.ghost import GHOST_START_GRACE, Ghost, Jumpscare, draw_danger_vignette
 from .mechanics.flashlight import ApartmentBulbFlicker, CorridorFlicker, Flashlight, apply_lighting
 from .mechanics.player import Player
 from .mechanics.puzzles import create_puzzle
@@ -14,6 +14,7 @@ from .ui.dialogue_box import DialogueBox
 from .ui.hud import draw_hud, draw_target_prompt, get_control_hints
 from .ui.inventory import InventoryPanel
 from .ui.notebook import Notebook
+from .ui.task_popup import TaskPopup
 from .world.interactions import has_item, interact
 from .world.loader import load_content, load_rooms
 from .world.room import DOOR_FRAMES
@@ -45,6 +46,9 @@ class PlayScene(Scene):
         }
         self.notebook = Notebook(self.content, note_sprites)
         self.inventory_panel = InventoryPanel(self.content)
+        self.task_popup = TaskPopup(self.content.texts["cellar_task"])
+        self.task_popup.show()
+        self._room7_task_shown = False
         self.flashlight = Flashlight()
         self.ghost = Ghost()
         self.ghost.reset(cooldown=GHOST_START_GRACE)  # chwila spokoju na starcie gry
@@ -153,15 +157,11 @@ class PlayScene(Scene):
             self.app.bus.emit("ghost_caught", room=self.room.id)
 
     def _after_jumpscare(self) -> None:
-        """Po jumpscare gracz budzi się na początku pokoju, a zjawa na chwilę odpuszcza."""
+        """Po jumpscare przejdź do ekranu końca gry."""
         self.jumpscare = None
-        self.ghost.reset(cooldown=COOLDOWN_AFTER_CATCH)
-        self.hiding_in = None
-        self.player.hidden = False
-        self.player.x = next(iter(self.room.spawns.values()))
-        self._update_camera()
-        self.fade = 1.0
-        self.transition = {"phase": "in", "door": None}
+        from .game_over_scene import GameOverScene
+
+        self.app.scene = GameOverScene(self.app)
 
     def _enter(self, door) -> None:
         old = self.room
@@ -171,6 +171,9 @@ class PlayScene(Scene):
         self.app.state.room = self.room.id
         self.player.x = self.room.spawns[door.spawn]
         self._update_camera()
+        if self.room.id == "piwnica" and not self._room7_task_shown:
+            self.task_popup.show(self.content.texts["room7_task"])
+            self._room7_task_shown = True
         back = next((d for d in self.room.doors if d.to == old.id), None)
         if back:  # drzwi za plecami są otwarte i zamykają się
             key = self._key(back)
@@ -266,6 +269,7 @@ class PlayScene(Scene):
                 self.inventory_panel.close()
             return
 
+        self.task_popup.update(dt)
         self.time += dt
         self.player.floor_y = self.room.floor_y
         self.player.height = self.room.player_height
@@ -422,3 +426,5 @@ class PlayScene(Scene):
                 frame = surface.copy()
                 surface.fill((0, 0, 0))
                 surface.blit(frame, (dx, dy))
+
+        self.task_popup.draw(surface)

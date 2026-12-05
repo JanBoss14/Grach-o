@@ -112,6 +112,7 @@ class HudControlHintTests(unittest.TestCase):
         scene.dialogue = SimpleNamespace(active=False, draw=lambda *_args: None)
         scene.notebook = SimpleNamespace(open=False, draw=lambda *_args: None)
         scene.inventory_panel = SimpleNamespace(open=False, draw=lambda *_args: None)
+        scene.task_popup = SimpleNamespace(draw=lambda *_args: None)
         scene.puzzle = None
         scene.jumpscare = None
         scene.spider_scare = None

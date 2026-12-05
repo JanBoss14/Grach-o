@@ -93,5 +93,17 @@ class SpiderJumpscareTests(unittest.TestCase):
         self.assertIsNone(scene.spider_scare)
         self.assertEqual(scene.dialogue.pages, [[scene.content.texts["spider_reaction"]]])
 
+    def test_cellar_task_popup_appears_at_game_start_not_after_ghost(self):
+        app = SimpleNamespace(state=GameState(), bus=EventBus(), input=Input())
+        scene = PlayScene(app)
+
+        self.assertTrue(scene.task_popup.active)
+        self.assertEqual(scene.task_popup.message, "Dostań się do piwnicy")
+
+        scene.task_popup.active = False
+        scene._after_jumpscare()
+
+        self.assertFalse(scene.task_popup.active)
+
 if __name__ == "__main__":
     unittest.main()
