@@ -24,7 +24,7 @@ class Notebook:
         self.handwritten_font = pygame.font.SysFont("Segoe Print, Comic Sans MS", HANDWRITTEN_FONT_SIZE)
 
     def _ids(self, state: GameState) -> list[str]:
-        return sorted(state.notes)
+        return sorted(note_id for note_id in state.notes if note_id in self.content.notes)
 
     def show(self, state: GameState, note_id: str | None = None) -> None:
         ids = self._ids(state)

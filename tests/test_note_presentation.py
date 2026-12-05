@@ -84,6 +84,13 @@ class NotePresentationTests(unittest.TestCase):
 
         self.assertEqual(image.call_args.args[0], "kartka_na_stole")
 
+    def test_notebook_contains_only_collected_notes_not_inventory_items(self):
+        content = load_content()
+        notebook = Notebook(content)
+        state = GameState(inventory=["flashlight", "battery"], notes={"n01", "flashlight"})
+
+        self.assertEqual(notebook._ids(state), ["n01"])
+
     def test_cabinet_note_text_uses_the_handwriting_font(self):
         font = TrackingFont()
         content = load_content()

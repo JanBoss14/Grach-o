@@ -30,6 +30,7 @@ def interact(obj: Interactable, state: GameState, bus: EventBus, content: Conten
     def collect(item_id: str) -> str:
         if item_id == "battery":
             bus.emit("item_picked", id=item_id)
+            state.counters["batteries_collected"] = state.counters.get("batteries_collected", 0) + 1
             recharge_battery(state, BATTERY_RECHARGE_AMOUNT)
             return texts["battery_status"].format(battery=round(state.battery))
         add_item(state, bus, item_id)

@@ -1,14 +1,14 @@
 """Główna scena rozgrywki. Plik współdzielony A i B: zmiany w nim zgłaszajcie na czacie, żeby uniknąć konfliktów."""
 import pygame
 
-from .engine import assets
 from .engine.config import HEIGHT, START_ROOM, START_SPAWN, WIDTH
 from .engine.scene import Scene
 from .mechanics.flashlight import ApartmentBulbFlicker, CorridorFlicker, Flashlight, apply_lighting
 from .mechanics.player import Player
 from .mechanics.puzzles import create_puzzle
 from .ui.dialogue_box import DialogueBox
-from .ui.hud import draw_hud, get_control_hints
+from .ui.hud import draw_hud, draw_target_prompt, get_control_hints
+from .ui.inventory import InventoryPanel
 from .ui.notebook import Notebook
 from .world.interactions import has_item, interact
 from .world.loader import load_content, load_rooms
@@ -33,6 +33,7 @@ class PlayScene(Scene):
         self.player = Player(self.room.spawns[START_SPAWN])
         self.dialogue = DialogueBox()
         self.notebook = Notebook(self.content)
+        self.inventory_panel = InventoryPanel(self.content)
         self.flashlight = Flashlight()
         self.corridor_flicker = CorridorFlicker()
         self.apartment_bulb_flicker = ApartmentBulbFlicker()
@@ -193,6 +194,9 @@ class PlayScene(Scene):
         if self.puzzle:
             self.puzzle = None
             return False
+        if self.inventory_panel.open:
+            self.inventory_panel.close()
+            return False
         if self.notebook.open:
             self.notebook.close()
             return False
@@ -203,6 +207,11 @@ class PlayScene(Scene):
 
     def update(self, dt: float) -> None:
         inp = self.app.input
+        if self.inventory_panel.open:
+            if inp.pressed("inventory"):
+                self.inventory_panel.close()
+            return
+
         self.player.floor_y = self.room.floor_y
         self.player.height = self.room.player_height
         self._update_doors(dt)
@@ -253,6 +262,9 @@ class PlayScene(Scene):
             if inp.pressed("interact"):
                 self.dialogue.advance()
             return
+        if inp.pressed("inventory"):
+            self.inventory_panel.open = True
+            return
         if inp.pressed("notebook"):
             self.notebook.show(self.app.state)
             return
@@ -298,12 +310,10 @@ class PlayScene(Scene):
             self.apartment_bulb_flicker,
         )
 
-        busy = self.transition or self.dialogue.active or self.notebook.open or self.puzzle
+        busy = self.transition or self.dialogue.active or self.notebook.open or self.inventory_panel.open or self.puzzle
         target = None if busy else self._target()
         if target:
-            label = assets.text(self._prompt(target), size=10)
-            rect = target[1].rect
-            surface.blit(label, (rect.centerx - self.cam_x - label.get_width() // 2, rect.y - 14))
+            draw_target_prompt(surface, self._prompt(target), target[1].rect, self.cam_x)
 
         draw_hud(
             surface,
@@ -312,6 +322,7 @@ class PlayScene(Scene):
             self.room.name,
             get_control_hints(self.content.texts, state, target, bool(self.hiding_in)),
         )
+        self.inventory_panel.draw(surface, state)
         self.dialogue.draw(surface)
         self.notebook.draw(surface, state)
         if self.puzzle:

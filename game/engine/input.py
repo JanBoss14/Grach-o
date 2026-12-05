@@ -6,6 +6,7 @@ ACTIONS = {
     "interact": (pygame.K_e,),
     "flashlight": (pygame.K_f,),
     "hide": (pygame.K_h,),
+    "inventory": (pygame.K_i,),
     "up": (pygame.K_w, pygame.K_UP),
     "down": (pygame.K_s, pygame.K_DOWN),
     "notebook": (pygame.K_TAB,),
