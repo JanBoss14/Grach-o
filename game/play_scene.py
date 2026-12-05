@@ -67,6 +67,9 @@ class PlayScene(Scene):
         self.obj_timer: dict[str, float] = {}  # szafy-kontenery: ile sekund jeszcze stoją otwarte
         self.obj_pos: dict[str, float] = {}  # klatka animacji obiektów wieloklatkowych (szafy) wg id
         self._update_camera()
+        audio = getattr(self.app, "audio", None)
+        if audio:
+            audio.set_ambience(self.room.id)
 
     # --- pomocnicze -------------------------------------------------------------------------
 
@@ -187,6 +190,7 @@ class PlayScene(Scene):
         unlocked = f"unlocked:{self.room.id}:{door.to}"
         if door.requires and unlocked not in state.flags and not has_item(state, door.requires):
             self.dialogue.show([door.locked_text or texts["door_locked"]])
+            self.app.bus.emit("door_locked", id=door.to)
             return
 
         power_gate = next(
@@ -200,15 +204,18 @@ class PlayScene(Scene):
         )
         if power_gate:
             self.dialogue.show([power_gate["door_locked"]])
+            self.app.bus.emit("door_locked", id=door.to)
             return
 
         if door.requires and unlocked not in state.flags:
             state.flags.add(unlocked)
             name = self.content.items[door.requires]["name"]
             self.dialogue.show([texts["door_unlocked"].format(name=name)])
+            self.app.bus.emit("door_unlocked", id=door.to)
             return
         self.transition = {"phase": "open", "door": door}
         self.door_dir[self._key(door)] = 1
+        self.app.bus.emit("door_opening", id=door.to)
 
     def _use_object(self, obj) -> None:
         if obj.id in self.content.puzzles and f"solved:{obj.id}" not in self.app.state.flags:
@@ -264,10 +271,7 @@ class PlayScene(Scene):
 
     def update(self, dt: float) -> None:
         inp = self.app.input
-        if self.inventory_panel.open:
-            if inp.pressed("inventory"):
-                self.inventory_panel.close()
-            return
+        inventory_open = self.inventory_panel.open
 
         self.task_popup.update(dt)
         self.time += dt
@@ -287,14 +291,44 @@ class PlayScene(Scene):
         self._update_doors(dt)
         self._update_objects(dt)
         if inp.pressed("flashlight"):
+            was_on = self.flashlight.on
             self.flashlight.toggle(self.app.state)
+            if self.flashlight.on != was_on:
+                self.app.bus.emit("flashlight_toggled", on=self.flashlight.on)
+        flashlight_was_on = self.flashlight.on
         self.flashlight.update(dt, self.app.state)
+        if flashlight_was_on and not self.flashlight.on and self.app.state.battery <= 0:
+            self.app.bus.emit("flashlight_died")
         self.corridor_flicker.update(dt)
         self.apartment_bulb_flicker.update(dt)
+        if inventory_open:
+            if inp.pressed("inventory"):
+                self.inventory_panel.close()
+                self.app.bus.emit("ui_tick")
+            self._update_ghost(dt)
+            return
+
         if self.puzzle:
             puzzle = self.puzzle
+            old_entered = getattr(puzzle, "entered", None)
+            old_progress = getattr(puzzle, "progress", None)
+            old_feedback = puzzle.feedback
+            was_solved = puzzle.solved
             puzzle.update(inp, self.app.state)
+            if old_entered is not None and puzzle.entered != old_entered:
+                self.app.bus.emit("code_digit", id=puzzle.id)
+            if old_entered is not None and (inp.pressed("puzzle_confirm") or inp.pressed("interact")):
+                self.app.bus.emit("code_confirmed", id=puzzle.id)
+            if old_progress is not None and puzzle.progress > old_progress:
+                self.app.bus.emit("fuse_installed", id=puzzle.id)
+            if puzzle.feedback != old_feedback and not puzzle.solved:
+                if puzzle.feedback == puzzle.failure:
+                    self.app.bus.emit("puzzle_failed", id=puzzle.id)
+                elif old_entered is not None:
+                    self.app.bus.emit("puzzle_incomplete", id=puzzle.id)
             if puzzle.solved:
+                if not was_solved:
+                    self.app.bus.emit("puzzle_solved", id=puzzle.id)
                 self.app.state.flags.add(f"solved:{puzzle.id}")
                 completion_flag = getattr(puzzle, "completion_flag", None)
                 if completion_flag:
@@ -306,10 +340,18 @@ class PlayScene(Scene):
                     outcome = interact(obj, self.app.state, self.app.bus, self.content)
                     messages.extend(outcome.messages)
                 self.dialogue.show(messages)
+            self._update_ghost(dt)
             return
         if self.transition:
             if self.transition["phase"] == "open":
-                if self.door_pos.get(self._key(self.transition["door"]), 0.0) >= DOOR_FADE_AT:
+                door = self.transition["door"]
+                door_pos = self.door_pos.get(self._key(door), 0.0)
+                if door.to == "pokoj7":
+                    if door_pos >= DOOR_FRAMES - 1:
+                        self.transition = None
+                        self.jumpscare = Jumpscare()
+                        self.app.bus.emit("door7_opened", room=self.room.id)
+                elif door_pos >= DOOR_FADE_AT:
                     self.transition["phase"] = "out"
             elif self.transition["phase"] == "out":
                 self.fade = min(1.0, self.fade + dt / FADE_TIME)
@@ -325,18 +367,25 @@ class PlayScene(Scene):
         if self.notebook.open:
             if inp.pressed("notebook") or inp.pressed("interact"):
                 self.notebook.close()
+                self.app.bus.emit("ui_tick")
             else:
+                old_index = self.notebook.index
                 self.notebook.handle(inp, self.app.state)
+                if self.notebook.index != old_index:
+                    self.app.bus.emit("ui_move")
             return
         if self.dialogue.active:
             if inp.pressed("interact"):
                 self.dialogue.advance()
+                self.app.bus.emit("ui_tick")
             return
         if inp.pressed("inventory"):
             self.inventory_panel.open = True
+            self.app.bus.emit("ui_tick")
             return
         if inp.pressed("notebook"):
             self.notebook.show(self.app.state)
+            self.app.bus.emit("ui_tick")
             return
 
         left_boundary = BATHTUB_BARRIER_X if self.room.id == "lazienka" else None

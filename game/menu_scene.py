@@ -69,6 +69,9 @@ class MenuScene(Scene):
         self.eyes: list[dict] = []
         self.next_eyes = 3.0
         self.eye_glow = _eye_glow()
+        audio = getattr(self.app, "audio", None)
+        if audio:
+            audio.set_ambience("menu")
 
     # --- pomocnicze ---------------------------------------------------------------------------
 
@@ -89,6 +92,7 @@ class MenuScene(Scene):
         self.click_idx = i
         self.click_t = 0.0
         self.flash = 1.0
+        self.app.bus.emit("ui_select")
 
     def _run_action(self, i: int) -> None:
         action = self.items[i]["id"]
@@ -102,6 +106,7 @@ class MenuScene(Scene):
 
     def _back_to_menu(self) -> None:
         self.mode, self.mode_t = "menu", 0.0
+        self.app.bus.emit("ui_tick")
 
     def on_escape(self) -> bool:
         if self.mode == "authors":
@@ -154,6 +159,7 @@ class MenuScene(Scene):
             return
 
         confirm = inp.pressed("interact") or inp.pressed("puzzle_confirm")
+        selected_before = self.selected
 
         if self.mode == "authors":
             if confirm or clicked:
@@ -171,6 +177,8 @@ class MenuScene(Scene):
                             self._activate(i)
             if confirm:
                 self._activate(self.selected)
+        if self.selected != selected_before:
+            self.app.bus.emit("ui_move")
         self._update_glow(dt)
 
     def _update_eyes(self, dt: float) -> None:

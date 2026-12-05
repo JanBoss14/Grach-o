@@ -55,6 +55,26 @@ class CodePuzzleTests(unittest.TestCase):
         self.assertIn("skrzynia_piwnica", basement_objects)
         self.assertEqual(basement_objects["skrzynia_piwnica"].type, "container")
 
+    def test_ghost_keeps_moving_while_code_puzzle_is_open(self):
+        pygame.font.init()
+        app = TestApp()
+        scene = PlayScene(app)
+        scene.room = scene.rooms["piwnica"]
+        app.state.room = "piwnica"
+        chest = next(obj for obj in scene.room.objects if obj.id == "skrzynia_piwnica")
+        scene._use_object(chest)
+        scene.ghost.wait = 0
+        scene.ghost.cooldown = 0
+
+        app.input.update([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_1)])
+        scene.update(0.01)
+        ghost_x = scene.ghost.x
+        app.input.update([])
+        scene.update(0.1)
+
+        self.assertTrue(scene.ghost.active)
+        self.assertNotEqual(scene.ghost.x, ghost_x)
+
     def test_solving_scene_puzzle_opens_chest_and_gives_key_7(self):
         pygame.font.init()
         app = TestApp()

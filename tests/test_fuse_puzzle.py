@@ -1,5 +1,6 @@
 import os
 import unittest
+from unittest.mock import patch
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 import pygame
@@ -116,6 +117,29 @@ class FusePuzzleTests(unittest.TestCase):
 
         self.assertIsNone(scene.transition)
         self.assertNotIn("unlocked:piwnica:pokoj7", app.state.flags)
+
+    def test_opening_door_7_triggers_jumpscare_without_entering_room(self):
+        app = TestApp()
+        scene = PlayScene(app)
+        scene.room = scene.rooms["piwnica"]
+        app.state.room = "piwnica"
+        app.state.flags.update({"fuses_powered", "unlocked:piwnica:pokoj7"})
+        door = next(door for door in scene.room.doors if door.to == "pokoj7")
+        opened_events = []
+        app.bus.on("door7_opened", lambda **event: opened_events.append(event))
+        scene._use_door(door)
+
+        with patch("game.play_scene.Jumpscare") as create_jumpscare:
+            for _ in range(10):
+                scene.update(0.1)
+                if scene.jumpscare:
+                    break
+
+        self.assertEqual(scene.room.id, "piwnica")
+        self.assertEqual(app.state.room, "piwnica")
+        self.assertEqual(scene.door_pos["piwnica>pokoj7"], 7.0)
+        self.assertIs(scene.jumpscare, create_jumpscare.return_value)
+        self.assertEqual(opened_events, [{"room": "piwnica"}])
 
 
 if __name__ == "__main__":

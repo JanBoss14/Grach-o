@@ -1,6 +1,7 @@
 import pygame
 
 from . import assets
+from .audio import AudioManager
 from .config import FPS, HEIGHT, TITLE, WIDTH
 from .events import EventBus
 from .input import Input
@@ -16,6 +17,7 @@ class App:
         self.clock = pygame.time.Clock()
         self.state = GameState()
         self.bus = EventBus()
+        self.audio = AudioManager(self.bus)
         self.input = Input()
         self.scene = None
         self.running = False
@@ -30,6 +32,7 @@ class App:
             close = getattr(self.scene, "close", None)
             if close:
                 close()
+            self.audio.close()
             pygame.quit()
 
     def tick(self, dt: float) -> None:
@@ -42,5 +45,6 @@ class App:
         if self.input.pressed("reload_assets"):
             assets.reload()
         self.scene.update(min(dt, 0.05))
+        self.audio.update(min(dt, 0.05), self.scene)
         self.scene.draw(self.screen)
         pygame.display.flip()

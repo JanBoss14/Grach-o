@@ -15,6 +15,7 @@ SEARCH_DIRS = ("images", "sprites", "ui")
 LETTER_SPACING = 1
 _cache: dict = {}
 _fonts: dict = {}
+_audio_cache: dict = {}
 
 
 def find(name: str):
@@ -32,6 +33,51 @@ def exists(name: str) -> bool:
 def reload() -> None:
     _cache.clear()
     _fonts.clear()
+    _audio_cache.clear()
+
+
+def sound(name: str):
+    """Wczytuje dźwięk z assets/audio; brak pliku lub urządzenia audio oznacza ciszę."""
+    if name not in _audio_cache:
+        path = next(
+            (
+                candidate
+                for extension in (".ogg", ".mp3", ".wav")
+                if (candidate := ASSETS_DIR / "audio" / f"{name}{extension}").is_file()
+            ),
+            None,
+        )
+        if path is None:
+            _audio_cache[name] = None
+        else:
+            try:
+                if not pygame.mixer.get_init():
+                    pygame.mixer.init()
+                _audio_cache[name] = pygame.mixer.Sound(str(path))
+            except (pygame.error, OSError):
+                _audio_cache[name] = None
+    return _audio_cache[name]
+
+
+def load_music(name: str) -> bool:
+    """Ładuje ścieżkę muzyczną przez dedykowany kanał pygame; brak pliku oznacza ciszę."""
+    path = next(
+        (
+            candidate
+            for extension in (".ogg", ".mp3", ".wav")
+            if (candidate := ASSETS_DIR / "audio" / f"{name}{extension}").is_file()
+        ),
+        None,
+    )
+    if path is None:
+        return False
+    try:
+        if not pygame.mixer.get_init():
+            pygame.mixer.init()
+        pygame.mixer.music.load(str(path))
+        return True
+    except (pygame.error, OSError):
+        return False
 
 
 def _font_path():

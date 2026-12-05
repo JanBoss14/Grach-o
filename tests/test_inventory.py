@@ -100,11 +100,15 @@ class InventoryTests(unittest.TestCase):
         scene.update(1 / 60)
         self.assertTrue(scene.inventory_panel.open)
         app.state.inventory.append("flashlight")
-        scene.flashlight.on = True
         app.state.battery = 40
         app.input.update([])
+        scene.ghost.wait = 0
+        scene.ghost.cooldown = 0
         scene.update(1 / 60)
-        self.assertEqual(app.state.battery, 40)
+        scene.flashlight.on = True
+        scene.update(1 / 60)
+        self.assertLess(app.state.battery, 40)
+        self.assertTrue(scene.ghost.active)
 
         app.input.update([pygame.event.Event(pygame.KEYDOWN, key=pygame.K_i)])
         scene.update(1 / 60)

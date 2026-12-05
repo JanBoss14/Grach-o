@@ -1,0 +1,72 @@
+{
+  "cues": {
+    "door7_open": {"file": "door7_open", "volume": 0.48},
+    "door_creak": {"file": "door_creak", "volume": 0.34},
+    "door_metal": {"file": "door_metal", "volume": 0.42},
+    "door_open": {"file": "door_open", "volume": 0.38},
+    "door_locked": {"file": "door_locked", "volume": 0.34},
+    "drawer": {"file": "drawer", "volume": 0.32},
+    "battery_swap": {"file": "battery_swap", "volume": 0.32},
+    "flashlight_click": {"file": "flashlight_click", "volume": 0.26},
+    "flashlight_die": {"file": "flashlight_die", "volume": 0.38},
+    "heartbeat": {"file": "heartbeat", "volume": 0.28, "loop": true},
+    "jumpscare_when_killed": {"file": "jumpscare_when_killed", "volume": 0.65},
+    "key_turn": {"file": "key_turn", "volume": 0.30},
+    "metal_tap": {"file": "metal_tap", "volume": 0.18},
+    "paper": {"file": "paper", "volume": 0.28},
+    "pickup": {"file": "pickup", "volume": 0.30},
+    "radio_voice": {"file": "radio_voice", "volume": 0.28},
+    "stairs": {"file": "stairs", "volume": 0.22},
+    "step": {"file": "step", "volume": 0.18},
+    "steps_behind": {"file": "steps_behind", "volume": 0.22},
+    "ui_move": {"file": "ui_move", "volume": 0.24},
+    "ui_select": {"file": "ui_select", "volume": 0.32},
+    "ui_tick": {"file": "ui_tick", "volume": 0.25},
+    "wardrobe": {"file": "wardrobe", "volume": 0.30}
+  },
+  "ambience": {},
+  "music": {"file": "song", "volume": 0.14},
+  "events": {
+    "container_opened": {
+      "default": "drawer",
+      "by_id": {
+        "szafa_mieszkanie": "wardrobe",
+        "szafa_sasiadka": "wardrobe",
+        "skrzynia_piwnica": "drawer"
+      }
+    },
+    "radio_played": "radio_voice",
+    "ghost_caught": "jumpscare_when_killed",
+    "door7_opened": "jumpscare_when_killed",
+    "ui_move": "ui_move",
+    "ui_select": "ui_select",
+    "ui_tick": "ui_tick",
+    "item_picked": {
+      "default": "pickup",
+      "by_id": {
+        "battery": "battery_swap"
+      }
+    },
+    "note_picked": "paper",
+    "examined": "metal_tap",
+    "hide_started": "wardrobe",
+    "hide_ended": "wardrobe",
+    "door_locked": "door_locked",
+    "door_unlocked": "key_turn",
+    "flashlight_toggled": "flashlight_click",
+    "flashlight_died": "flashlight_die",
+    "door_opening": {
+      "default": "door_open",
+      "by_id": {
+        "klatka": "door_creak",
+        "piwnica": "door_metal",
+        "pokoj7": "door7_open"
+      }
+    }
+  },
+  "settings": {
+    "step_interval": 0.38,
+    "steps_behind_interval_min": 12.0,
+    "steps_behind_interval_max": 20.0
+  }
+}

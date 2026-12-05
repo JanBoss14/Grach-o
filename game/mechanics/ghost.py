@@ -7,13 +7,11 @@ Zasady (CLAUDE.md: postać jest widoczna i groźna tylko przy zgaszonej latarce)
 """
 import math
 import random
-import struct
-from array import array
 
 import pygame
 
 from ..engine import assets
-from ..engine.config import ASSETS_DIR, HEIGHT, WIDTH
+from ..engine.config import HEIGHT, WIDTH
 
 GHOST_FRAMES = 10  # zjawa.png: 10 klatek w jednym wierszu
 GHOST_ASPECT = 123 / 336  # szerokość / wysokość komórki
@@ -216,44 +214,6 @@ def draw_danger_vignette(surface: pygame.Surface, danger: float, t: float) -> No
 
 # --- jumpscare --------------------------------------------------------------------------------
 
-_scare_sound = None
-
-
-def _make_scare_sound():
-    """Syntezowany dźwięk (huk + narastający wrzask + szum), gdy brak assets/audio/jumpscare.ogg|wav."""
-    for ext in ("ogg", "wav"):
-        path = ASSETS_DIR / "audio" / f"jumpscare.{ext}"
-        if path.exists():
-            return pygame.mixer.Sound(str(path))
-    rate = 22050
-    rng = random.Random(3)
-    data = array("h")
-    phase = 0.0
-    for i in range(int(rate * 1.7)):
-        t = i / rate
-        boom = math.sin(2 * math.pi * 55 * t) * math.exp(-t * 7) * 0.9
-        freq = 220 + 900 * min(t, 1.0) + 40 * math.sin(t * 38)
-        phase += freq / rate
-        saw = (phase % 1.0) * 2 - 1
-        env = min(1.0, t / 0.03) * math.exp(-max(0.0, t - 0.9) * 3.2)
-        noise = rng.uniform(-1, 1) * 0.35 * env
-        value = max(-1.0, min(1.0, boom + 0.42 * saw * env + noise))
-        data.append(int(value * 30000))
-    return pygame.mixer.Sound(buffer=struct.pack(f"<{len(data)}h", *data))
-
-
-def play_scare_sound() -> None:
-    global _scare_sound
-    try:
-        if not pygame.mixer.get_init():
-            pygame.mixer.init(22050, -16, 1, 512)
-        if _scare_sound is None:
-            _scare_sound = _make_scare_sound()
-        _scare_sound.set_volume(0.9)
-        _scare_sound.play()
-    except pygame.error:
-        pass  # brak karty dźwiękowej = cisza, gra działa dalej
-
 
 class Jumpscare:
     """Pełnoekranowy jumpscare: czarny błysk, oczy, twarz zjawy z drganiem, aberracją kolorów i zakłóceniami."""
@@ -275,7 +235,6 @@ class Jumpscare:
         self.scanlines = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
         for y in range(0, HEIGHT, 3):
             pygame.draw.line(self.scanlines, (0, 0, 0, 80), (0, y), (WIDTH, y))
-        play_scare_sound()
 
     @property
     def finished(self) -> bool:
