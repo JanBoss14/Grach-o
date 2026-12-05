@@ -1,4 +1,4 @@
-"""Końcowy film po jumpscare przy drzwiach nr 7."""
+"""Końcowy film do fabuly"""
 import pygame
 
 from .engine import assets
@@ -7,8 +7,6 @@ from .engine.scene import Scene
 
 
 class EndingVideoScene(Scene):
-    """Odtwarza film końcowy, a następnie otwiera ekran GAME OVER."""
-
     def __init__(self, app):
         super().__init__(app)
         self.video = assets.open_video("film_koncowy.mp4", (WIDTH, HEIGHT))

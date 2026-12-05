@@ -13,7 +13,6 @@ ANNOUNCEMENT_PAPER_SIZE = (186, 260)
 
 
 class Notebook:
-    """Notatnik z zebranymi notatkami (Tab). Strony przełączane A/D."""
 
     def __init__(self, content: Content, note_sprites: dict[str, str]):
         self.content = content

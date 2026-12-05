@@ -2,7 +2,6 @@ from ..engine import assets
 
 
 def wrap_text(string: str, size: int, width: int, font=None) -> list[str]:
-    """Zawija tekst do podanej szerokości w pikselach."""
     font = font or assets.font(size)
     lines: list[str] = []
     for paragraph in string.split("\n"):

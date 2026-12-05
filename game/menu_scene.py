@@ -1,4 +1,3 @@
-"""Ekran początkowy po filmie: prawie czarny, opcje widać dopiero po podświetleniu."""
 import json
 import math
 import random
@@ -10,16 +9,16 @@ from .engine.config import DATA_DIR, HEIGHT, WIDTH
 from .engine.scene import Scene
 from .play_scene import PlayScene
 
-UNSELECTED_OPTION_COLOR = (34, 30, 30)  # kolor nieaktywnej opcji (ledwo widoczny)
-SELECTED_OPTION_COLOR = (205, 185, 160)  # kolor podświetlonej opcji
-CLICK_FLASH_COLOR = (255, 90, 70)  # błysk po kliknięciu
+UNSELECTED_OPTION_COLOR = (34, 30, 30)
+SELECTED_OPTION_COLOR = (205, 185, 160)
+CLICK_FLASH_COLOR = (255, 90, 70)
 BLOOD_COLOR = (150, 20, 20)
 OPTION_START_Y = 148
 OPTION_SPACING = 26
-CLICK_TIME = 0.45  # s, animacja kliknięcia przed wykonaniem akcji
-FADE_TIME = 0.9  # s, ściemnienie przy starcie / wyjściu
+CLICK_TIME = 0.45
+FADE_TIME = 0.9
 TITLE_FADE_IN = 3.0
-FLICKER_PEAK = 150  # jasność tytułu w szczycie błysku (zwykle 52)
+FLICKER_PEAK = 150
 
 
 def _lerp(a, b, t):

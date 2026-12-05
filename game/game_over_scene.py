@@ -1,4 +1,4 @@
-"""Ekran końca gry po złapaniu gracza przez zjawę."""
+"""game over po smierci"""
 import math
 import random
 
@@ -17,7 +17,6 @@ FADE_TIME = 0.6
 
 
 class GameOverScene(Scene):
-    """Pyta, czy rozpocząć nową grę, czy wrócić do menu."""
 
     OPTIONS = ("Tak", "Nie")
 
