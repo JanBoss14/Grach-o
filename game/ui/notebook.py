@@ -9,7 +9,7 @@ from .textwrap import wrap_text
 PANEL = pygame.Rect((WIDTH - 260) // 2, (HEIGHT - 180) // 2 - 10, 260, 180)
 INK = (35, 28, 22)
 NOTE_PAPER_SIZE = (208, 260)
-ANNOUNCEMENT_PAPER_SIZE = (118, 150)
+ANNOUNCEMENT_PAPER_SIZE = (186, 260)
 
 
 class Notebook:
@@ -52,13 +52,14 @@ class Notebook:
             paper_rect = pygame.Rect((0, 0), NOTE_PAPER_SIZE)
             paper_rect.center = (WIDTH // 2, HEIGHT // 2)
             surface.blit(assets.image(note_sprite, paper_rect.size), paper_rect.topleft)
+        elif announcement:
+            paper_rect = PANEL
+            announcement_image = assets.image("03_ogloszenie_administracji", ANNOUNCEMENT_PAPER_SIZE)
+            image_rect = announcement_image.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+            surface.blit(announcement_image, image_rect.topleft)
         else:
             paper_rect = PANEL
             surface.blit(assets.image("note_paper", PANEL.size, (205, 195, 150)), PANEL.topleft)
-            if announcement:
-                announcement_image = assets.image("03_ogloszenie_administracji", ANNOUNCEMENT_PAPER_SIZE)
-                image_rect = announcement_image.get_rect(midtop=(PANEL.centerx, PANEL.y + 4))
-                surface.blit(announcement_image, image_rect.topleft)
         if not ids:
             surface.blit(assets.text(texts["notebook_empty"], INK, 10, None), (PANEL.x + 12, PANEL.y + 14))
             return
@@ -72,4 +73,5 @@ class Notebook:
                 rendered_line = assets.text(line, INK, 10, None)
                 surface.blit(rendered_line, (text_x, PANEL.y + 30 + i * 12))
         nav = assets.text(texts["notebook_nav"].format(i=self.index + 1, n=len(ids)), INK, 10, None)
-        surface.blit(nav, (paper_rect.centerx - nav.get_width() // 2, paper_rect.bottom - 18))
+        nav_y = HEIGHT - nav.get_height() - 2 if announcement else paper_rect.bottom - 18
+        surface.blit(nav, (paper_rect.centerx - nav.get_width() // 2, nav_y))

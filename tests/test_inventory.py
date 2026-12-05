@@ -72,8 +72,26 @@ class InventoryTests(unittest.TestCase):
         self.assertIn("plecak_ekwipunek", image_calls)
         self.assertIn("item_battery", image_calls)
         self.assertIn("item_flashlight", image_calls)
+        self.assertIn("klucz_piwnica", image_calls)
         self.assertIn("item_fuse_a", image_calls)
         self.assertNotIn("item_note", image_calls)
+
+    def test_cellar_key_is_shown_with_its_graphic_in_open_neighbor_closet(self):
+        room = load_rooms(self.content)["sasiadka"]
+        surface = pygame.Surface((480, 270))
+        frame = pygame.Surface((108, 140), pygame.SRCALPHA)
+        key_icon = pygame.Surface((12, 12), pygame.SRCALPHA)
+
+        with patch("game.world.room.assets.frames", return_value=[frame] * 8):
+            with patch("game.world.room.assets.image", return_value=key_icon) as image:
+                room.draw_objects(
+                    surface,
+                    0,
+                    set(),
+                    anim={"szafa_sasiadka": 7},
+                )
+
+        image.assert_called_once_with("klucz_piwnica", (24, 12))
 
     def test_i_opens_and_closes_inventory_without_moving_player(self):
         app = App()

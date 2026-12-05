@@ -10,12 +10,14 @@ PANEL = pygame.Rect(6, 48, 350, 212)
 ITEM_ICONS = {
     "battery": "item_battery",
     "flashlight": "item_flashlight",
+    "key_cellar": "klucz_piwnica",
     "fuse_a": "item_fuse_a",
     "fuse_b": "item_fuse_b",
     "fuse_c": "item_fuse_c",
 }
 ITEM_ROW_HEIGHT = 22
 ITEM_ICON_SIZE = (20, 20)
+ITEM_ICON_SIZES = {"key_cellar": (20, 12)}
 
 
 class InventoryPanel:
@@ -61,10 +63,11 @@ class InventoryPanel:
             item = self.content.items[item_id]
             icon_name = ITEM_ICONS.get(item_id, f"item_{item_id}")
             icon_label = "K" if item_id.startswith("key_") else item_id[:2].upper()
-            icon = assets.image(icon_name, ITEM_ICON_SIZE, (105, 91, 66), icon_label)
+            icon_size = ITEM_ICON_SIZES.get(item_id, ITEM_ICON_SIZE)
+            icon = assets.image(icon_name, icon_size, (105, 91, 66), icon_label)
             x = PANEL.x + 145
             y = PANEL.y + 36 + index * ITEM_ROW_HEIGHT
-            surface.blit(icon, (x, y))
+            surface.blit(icon, (x, y + (ITEM_ICON_SIZE[1] - icon_size[1]) // 2))
             quantity = f" ×{count}" if count > 1 else ""
             label = assets.text(f"{item['name']}{quantity}", (210, 205, 190), 8)
             surface.blit(label, (x + ITEM_ICON_SIZE[0] + 5, y + 5))

@@ -24,6 +24,7 @@ CONTAINER_OPEN_TIME = 2.5  # s, tyle otwarta stoi szafa, zanim sama się zamknie
 DOOR_FPS = 14  # klatek animacji drzwi na sekundę
 DOOR_FADE_AT = 5.0  # od której klatki drzwi zaczyna się zaciemnienie
 DOOR_HIDE_AT = 3.0  # od której klatki gracz "wchodzi" w drzwi i znika
+BATHTUB_BARRIER_X = 160  # prawa krawędź wanny w łazience
 
 
 class PlayScene(Scene):
@@ -318,7 +319,8 @@ class PlayScene(Scene):
             self.notebook.show(self.app.state)
             return
 
-        self.player.update(dt, inp.axis(), self.room.width)
+        left_boundary = BATHTUB_BARRIER_X if self.room.id == "lazienka" else None
+        self.player.update(dt, inp.axis(), self.room.width, left_boundary)
         self._update_camera()
         self._update_ghost(dt)
         if self.jumpscare:
@@ -348,7 +350,7 @@ class PlayScene(Scene):
             and self.door_pos.get(self._key(self.transition["door"]), 0.0) >= DOOR_HIDE_AT
         )
         if not walking_in:
-            self.player.draw(surface, self.cam_x)
+            self.player.draw(surface, self.cam_x, self.flashlight.on)
         self.room.draw_foreground(surface, self.cam_x)
         self.ghost.draw(surface, self.cam_x, self.room.floor_y, self.room.player_height)
 

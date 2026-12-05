@@ -33,8 +33,9 @@ class Door:
         return pygame.Rect(self.x, self.y - self.size[1], *self.size)
 
 
-ITEM_DRAW_SIZE = {"flashlight": (24, 10), "battery": (8, 17)}  # rozmiar przedmiotu leżącego w szafie
+ITEM_DRAW_SIZE = {"flashlight": (24, 10), "battery": (8, 17), "key_cellar": (24, 12)}  # rozmiar przedmiotu leżącego w szafie
 ITEM_DRAW_DEFAULT = (12, 12)
+ITEM_DRAW_SPRITES = {"key_cellar": "klucz_piwnica"}
 
 
 @dataclass
@@ -118,7 +119,8 @@ class Room:
             for r in range(8, 0, -2):
                 pygame.draw.ellipse(halo, (255, 235, 190, int((18 + 30 * pulse) * (9 - r) / 8)), halo.get_rect().inflate(-(8 - r) * 2, -(8 - r) * 2))
             surface.blit(halo, (cx - w // 2 - 8, floor - h - 8))
-            if assets.exists(f"item_{item}"):
-                surface.blit(assets.image(f"item_{item}", (w, h)), (cx - w // 2, floor - h))
+            sprite_name = ITEM_DRAW_SPRITES.get(item, f"item_{item}")
+            if assets.exists(sprite_name):
+                surface.blit(assets.image(sprite_name, (w, h)), (cx - w // 2, floor - h))
             else:  # brak ikony: mały błysk
                 pygame.draw.rect(surface, (200, 170, 90), (cx - 3, floor - 6, 6, 6))

@@ -12,6 +12,7 @@ from game.mechanics.flashlight import (
     BATTERY_DRAIN_PER_SECOND,
     CorridorFlicker,
     Flashlight,
+    _beam_points,
     apply_lighting,
     flashlight_range,
 )
@@ -25,6 +26,15 @@ class FlashlightTests(unittest.TestCase):
     def setUp(self):
         self.flashlight = Flashlight()
         self.state = GameState(battery=100)
+
+    def test_beam_origin_tracks_flashlight_lamp_and_facing(self):
+        player = pygame.Rect(100, 50, 47, 102)
+
+        facing_right = _beam_points(player, 20, 1, 100)[0]
+        facing_left = _beam_points(player, 20, -1, 100)[0]
+
+        self.assertEqual(facing_right, (123, 94))
+        self.assertEqual(facing_left, (83, 94))
 
     def test_flashlight_requires_pickup_and_drains_battery_when_on(self):
         self.assertFalse(self.flashlight.toggle(self.state))
@@ -211,10 +221,10 @@ class FlashlightTests(unittest.TestCase):
         center = surface.get_at((220, 178)).r
         side = surface.get_at((245, 224)).r
         outside_cone = surface.get_at((245, 120)).r
-        fade_start = surface.get_at((255, 178)).r
-        fade_middle = surface.get_at((280, 178)).r
-        fade_end = surface.get_at((305, 178)).r
-        tip = surface.get_at((319, 178)).r
+        fade_start = surface.get_at((268, 178)).r
+        fade_middle = surface.get_at((293, 178)).r
+        fade_end = surface.get_at((318, 178)).r
+        tip = surface.get_at((332, 178)).r
         self.assertGreater(center, 240)
         self.assertGreater(side, ambient)
         self.assertLess(side, center)

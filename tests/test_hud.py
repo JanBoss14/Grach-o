@@ -116,7 +116,8 @@ class HudControlHintTests(unittest.TestCase):
         scene.jumpscare = None
         scene.hiding_in = None
         scene.fade = 0
-        scene.flashlight = scene.corridor_flicker = scene.apartment_bulb_flicker = None
+        scene.flashlight = SimpleNamespace(on=False)
+        scene.corridor_flicker = scene.apartment_bulb_flicker = None
         scene._target = lambda: ("object", target)
         scene._prompt = lambda _target: "[H] Ukryj się: " + "X" * 100
 

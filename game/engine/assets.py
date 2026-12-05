@@ -151,6 +151,36 @@ def frames(name: str, cell, count: int, color=(90, 90, 90), label: str | None = 
     return _cache[key]
 
 
+def component_frames(name: str, cell, count: int, color=(90, 90, 90), label: str | None = None) -> list[pygame.Surface]:
+    """Klatki z osobnych sylwetek na przezroczystym obrazie, uporządkowane od lewej do prawej."""
+    key = ("component_frames", name, tuple(cell), count, tuple(color), label)
+    if key not in _cache:
+        path = find(name)
+        if path:
+            sheet = _load(path)
+            components = pygame.mask.from_surface(sheet).connected_components()
+            rects = sorted((component.get_bounding_rects()[0] for component in components), key=lambda rect: rect.centerx)
+            if len(rects) == count:
+                result = []
+                for rect in rects:
+                    frame = sheet.subsurface(rect).copy()
+                    scale = min(cell[0] / frame.get_width(), cell[1] / frame.get_height())
+                    size = (
+                        max(1, round(frame.get_width() * scale)),
+                        max(1, round(frame.get_height() * scale)),
+                    )
+                    frame = _fit(frame, size)
+                    canvas = pygame.Surface(tuple(cell), pygame.SRCALPHA)
+                    canvas.blit(frame, ((cell[0] - size[0]) // 2, cell[1] - size[1]))
+                    result.append(canvas)
+                _cache[key] = result
+            else:
+                _cache[key] = [_placeholder(tuple(cell), color, label)] * count
+        else:
+            _cache[key] = [_placeholder(tuple(cell), color, label)] * count
+    return _cache[key]
+
+
 class VideoPlayback:
     """Dekoduje film klatka po klatce, bez wczytywania całego pliku do pamięci."""
 

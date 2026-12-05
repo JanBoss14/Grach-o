@@ -11,6 +11,8 @@ BATTERY_RECHARGE_AMOUNT = 50.0
 NORMAL_LIGHT_RANGE = 205
 LIGHT_CONE_ANGLE = 44
 LIGHT_EDGE_SOFTNESS = 0.52
+FLASHLIGHT_ORIGIN_X = 0.42
+FLASHLIGHT_ORIGIN_Y = 0.43
 LOW_BATTERY_RANGE_REDUCTION = 0.25
 LOW_BATTERY_FLICKER_PERIOD = 0.62
 LOW_BATTERY_FLICKER_ON_TIME = 0.44
@@ -176,7 +178,10 @@ def _beam_points(
     reach: float,
     cone_angle: float = LIGHT_CONE_ANGLE,
 ) -> list[tuple[int, int]]:
-    origin = (player.centerx - cam_x, player.top + player.height // 3)
+    origin = (
+        player.centerx + facing * round(player.width * FLASHLIGHT_ORIGIN_X) - cam_x,
+        player.top + round(player.height * FLASHLIGHT_ORIGIN_Y),
+    )
     direction = 0 if facing >= 0 else math.pi
     half_angle = math.radians(cone_angle / 2)
     steps = 18

@@ -83,9 +83,10 @@ class NotePresentationTests(unittest.TestCase):
             notebook.draw(surface, state)
 
         self.assertIn(
-            ("03_ogloszenie_administracji", (118, 150)),
+            ("03_ogloszenie_administracji", (186, 260)),
             [call.args[:2] for call in image.call_args_list],
         )
+        self.assertNotIn("note_paper", [call.args[0] for call in image.call_args_list])
 
     def test_notebook_shows_each_provided_note_image_instead_of_its_text(self):
         content = load_content()
