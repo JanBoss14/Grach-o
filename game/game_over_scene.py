@@ -8,17 +8,18 @@ from .engine import assets
 from .engine.config import HEIGHT, WIDTH
 from .engine.scene import Scene
 
-BASE = (48, 37, 37)
-LIT = (218, 180, 168)
-BLOOD = (150, 20, 20)
-ITEM_Y = 169
-ITEM_STEP = 28
+UNSELECTED_OPTION_COLOR = (48, 37, 37)
+SELECTED_OPTION_COLOR = (218, 180, 168)
+BLOOD_COLOR = (150, 20, 20)
+OPTION_START_Y = 169
+OPTION_SPACING = 28
 FADE_TIME = 0.6
+
 
 class GameOverScene(Scene):
     """Pyta, czy rozpocząć nową grę, czy wrócić do menu."""
 
-    ITEMS = ("Tak", "Nie")
+    OPTIONS = ("Tak", "Nie")
 
     def __init__(self, app):
         super().__init__(app)
@@ -42,9 +43,9 @@ class GameOverScene(Scene):
                 (WIDTH // 2 - radius * 1.4, HEIGHT // 2 - radius * 0.8, radius * 2.8, radius * 1.6),
             )
 
-    def _item_rect(self, index: int) -> pygame.Rect:
-        text = assets.text(self.ITEMS[index], LIT, 14, None)
-        return text.get_rect(center=(WIDTH // 2, ITEM_Y + index * ITEM_STEP)).inflate(60, 10)
+    def _option_rect(self, index: int) -> pygame.Rect:
+        text = assets.text(self.OPTIONS[index], SELECTED_OPTION_COLOR, 14, None)
+        return text.get_rect(center=(WIDTH // 2, OPTION_START_Y + index * OPTION_SPACING)).inflate(60, 10)
 
     def _choose(self, index: int) -> None:
         if self.fade_out is None:
@@ -87,8 +88,8 @@ class GameOverScene(Scene):
         moved = mouse_pos != self.mouse_prev[1]
         self.mouse_prev = (mouse_down, mouse_pos)
         if moved or clicked:
-            for index in range(len(self.ITEMS)):
-                if self._item_rect(index).collidepoint(mouse_pos):
+            for index in range(len(self.OPTIONS)):
+                if self._option_rect(index).collidepoint(mouse_pos):
                     self.selected = index
                     if clicked:
                         self._choose(index)
@@ -107,14 +108,14 @@ class GameOverScene(Scene):
         question = assets.text("Czy chcesz zagrać ponownie?", (170, 150, 145), 11, None)
         surface.blit(question, question.get_rect(center=(WIDTH // 2, 126)))
 
-        for index, label in enumerate(self.ITEMS):
+        for index, label in enumerate(self.OPTIONS):
             selected = index == self.selected
-            color = LIT if selected else BASE
+            color = SELECTED_OPTION_COLOR if selected else UNSELECTED_OPTION_COLOR
             text = assets.text(label, color, 14, None)
-            rect = text.get_rect(center=(WIDTH // 2, ITEM_Y + index * ITEM_STEP))
+            rect = text.get_rect(center=(WIDTH // 2, OPTION_START_Y + index * OPTION_SPACING))
             surface.blit(text, rect)
             if selected:
-                pygame.draw.rect(surface, BLOOD, (rect.left - 10, rect.bottom + 2, rect.width + 20, 1))
+                pygame.draw.rect(surface, BLOOD_COLOR, (rect.left - 10, rect.bottom + 2, rect.width + 20, 1))
 
         hint = assets.text("W/S wybór   E lub Enter zatwierdź   mysz też działa", (35, 31, 31), 8, None)
         surface.blit(hint, hint.get_rect(center=(WIDTH // 2, HEIGHT - 14)))

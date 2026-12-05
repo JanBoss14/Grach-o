@@ -10,12 +10,12 @@ from .engine.config import DATA_DIR, HEIGHT, WIDTH
 from .engine.scene import Scene
 from .play_scene import PlayScene
 
-BASE = (34, 30, 30)  # kolor nieaktywnej opcji (ledwo widoczny)
-LIT = (205, 185, 160)  # kolor podświetlonej opcji
-FLASH = (255, 90, 70)  # błysk po kliknięciu
-BLOOD = (150, 20, 20)
-ITEM_Y = 148
-ITEM_STEP = 26
+UNSELECTED_OPTION_COLOR = (34, 30, 30)  # kolor nieaktywnej opcji (ledwo widoczny)
+SELECTED_OPTION_COLOR = (205, 185, 160)  # kolor podświetlonej opcji
+CLICK_FLASH_COLOR = (255, 90, 70)  # błysk po kliknięciu
+BLOOD_COLOR = (150, 20, 20)
+OPTION_START_Y = 148
+OPTION_SPACING = 26
 CLICK_TIME = 0.45  # s, animacja kliknięcia przed wykonaniem akcji
 FADE_TIME = 0.9  # s, ściemnienie przy starcie / wyjściu
 TITLE_FADE_IN = 3.0
@@ -45,9 +45,9 @@ def _eye_glow() -> pygame.Surface:
 class MenuScene(Scene):
     def __init__(self, app):
         super().__init__(app)
-        self.data = json.loads((DATA_DIR / "menu_pl.json").read_text(encoding="utf-8"))
-        self.items = self.data["items"]
-        self.glow = [0.0] * len(self.items)  # 0 = zgaszona, 1 = podświetlona
+        self.menu_data = json.loads((DATA_DIR / "menu_pl.json").read_text(encoding="utf-8"))
+        self.options = self.menu_data["items"]
+        self.glow = [0.0] * len(self.options)  # 0 = zgaszona, 1 = podświetlona
         self.selected = 0
         self.t = 0.0
         self.mode = "menu"  # menu | authors
@@ -75,27 +75,27 @@ class MenuScene(Scene):
 
     # --- pomocnicze ---------------------------------------------------------------------------
 
-    def _label(self, i: int) -> str:
-        return self.items[i]["label"]
+    def _option_label(self, index: int) -> str:
+        return self.options[index]["label"]
 
     def _text(self, string: str, color, size: int) -> pygame.Surface:
         return assets.text(string, color, size, None)
 
-    def _item_rect(self, i: int) -> pygame.Rect:
-        surf = self._text(self._label(i), LIT, 14)
-        rect = surf.get_rect(center=(WIDTH // 2, ITEM_Y + i * ITEM_STEP))
+    def _option_rect(self, index: int) -> pygame.Rect:
+        surf = self._text(self._option_label(index), SELECTED_OPTION_COLOR, 14)
+        rect = surf.get_rect(center=(WIDTH // 2, OPTION_START_Y + index * OPTION_SPACING))
         return rect.inflate(60, 10)
 
-    def _activate(self, i: int) -> None:
+    def _activate(self, index: int) -> None:
         if self.click_idx is not None or self.fade_out:
             return
-        self.click_idx = i
+        self.click_idx = index
         self.click_t = 0.0
         self.flash = 1.0
         self.app.bus.emit("ui_select")
 
-    def _run_action(self, i: int) -> None:
-        action = self.items[i]["id"]
+    def _run_action(self, index: int) -> None:
+        action = self.options[index]["id"]
         self.click_idx = None
         if action == "start":
             self.fade_out = {"t": 0.0, "then": "start"}
@@ -166,15 +166,15 @@ class MenuScene(Scene):
                 self._back_to_menu()
         else:
             if inp.pressed("up"):
-                self.selected = (self.selected - 1) % len(self.items)
+                self.selected = (self.selected - 1) % len(self.options)
             if inp.pressed("down"):
-                self.selected = (self.selected + 1) % len(self.items)
+                self.selected = (self.selected + 1) % len(self.options)
             if moved or clicked:
-                for i in range(len(self.items)):
-                    if self._item_rect(i).collidepoint(mouse_pos):
-                        self.selected = i
+                for index in range(len(self.options)):
+                    if self._option_rect(index).collidepoint(mouse_pos):
+                        self.selected = index
                         if clicked:
-                            self._activate(i)
+                            self._activate(index)
             if confirm:
                 self._activate(self.selected)
         if self.selected != selected_before:
@@ -243,7 +243,7 @@ class MenuScene(Scene):
 
         if self.flash > 0:
             veil = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
-            veil.fill((*BLOOD, int(70 * self.flash)))
+            veil.fill((*BLOOD_COLOR, int(70 * self.flash)))
             surface.blit(veil, (0, 0))
         if self.fade_out:
             k = min(1.0, self.fade_out["t"] / FADE_TIME)
@@ -262,51 +262,51 @@ class MenuScene(Scene):
         if self.title_flicker > 0:  # błysk: tytuł na ułamek sekundy rozjaśnia się, na przemian z przygaszeniem
             burst = abs(math.sin(self.title_flicker * 28))
             level = level * 0.5 + (FLICKER_PEAK - level * 0.5) * burst * (self.title_flicker / 0.4) ** 0.5
-        title = self._text(self.data["title"], (int(level * 1.1), int(level * 0.9), int(level * 0.85)), 16)
+        title = self._text(self.menu_data["title"], (int(level * 1.1), int(level * 0.9), int(level * 0.85)), 16)
         surface.blit(title, title.get_rect(center=(WIDTH // 2, 74)))
 
-        for i in range(len(self.items)):
-            g = round(self.glow[i] * 10) / 10  # kwantyzacja = mały cache tekstów
-            color = _lerp(BASE, LIT, g)
+        for index in range(len(self.options)):
+            glow = round(self.glow[index] * 10) / 10  # kwantyzacja = mały cache tekstów
+            color = _lerp(UNSELECTED_OPTION_COLOR, SELECTED_OPTION_COLOR, glow)
             cx = WIDTH // 2
-            cy = ITEM_Y + i * ITEM_STEP
-            if self.click_idx == i:  # animacja kliknięcia: drżenie i błysk
+            cy = OPTION_START_Y + index * OPTION_SPACING
+            if self.click_idx == index:  # animacja kliknięcia: drżenie i błysk
                 shake = int(self.rng.uniform(-2, 2) * (1 - self.click_t / CLICK_TIME) * 2)
                 cx += shake
-                color = FLASH if int(self.click_t * 30) % 2 == 0 else (255, 235, 220)
-            elif i == self.selected and g > 0.5:
+                color = CLICK_FLASH_COLOR if int(self.click_t * 30) % 2 == 0 else (255, 235, 220)
+            elif index == self.selected and glow > 0.5:
                 pulse = 0.5 + 0.5 * math.sin(self.t * 3)
                 color = _lerp(color, (230, 200, 170), round(pulse * 0.4, 1))
-            text = self._text(self._label(i), color, 14)
+            text = self._text(self._option_label(index), color, 14)
             rect = text.get_rect(center=(cx, cy))
             surface.blit(text, rect)
-            if self.glow[i] > 0.05:  # krwawa kreska rosnąca pod wybraną opcją
-                width = int((rect.width + 24) * self.glow[i])
+            if self.glow[index] > 0.05:  # krwawa kreska rosnąca pod wybraną opcją
+                width = int((rect.width + 24) * self.glow[index])
                 line = pygame.Rect(cx - width // 2, rect.bottom + 2, width, 1)
-                pygame.draw.rect(surface, _lerp((0, 0, 0), BLOOD, self.glow[i]), line)
-                dot = int(3 * self.glow[i])
-                pygame.draw.rect(surface, BLOOD, (rect.left - 12, cy - dot // 2, dot, dot))
+                pygame.draw.rect(surface, _lerp((0, 0, 0), BLOOD_COLOR, self.glow[index]), line)
+                dot = int(3 * self.glow[index])
+                pygame.draw.rect(surface, BLOOD_COLOR, (rect.left - 12, cy - dot // 2, dot, dot))
 
-        hint = self._text(self.data["hint"], (26, 24, 24), 9)
+        hint = self._text(self.menu_data["hint"], (26, 24, 24), 9)
         surface.blit(hint, hint.get_rect(center=(WIDTH // 2, HEIGHT - 16)))
 
     def _draw_authors(self, surface: pygame.Surface) -> None:
         def fade(delay):
             return min(1.0, max(0.0, (self.mode_t - delay) / 0.8))
 
-        head = self._text(self.data["authors_title"], _lerp((0, 0, 0), LIT, fade(0.0)), 16)
+        head = self._text(self.menu_data["authors_title"], _lerp((0, 0, 0), SELECTED_OPTION_COLOR, fade(0.0)), 16)
         surface.blit(head, head.get_rect(center=(WIDTH // 2, 62)))
         y = 108
-        for i, row in enumerate(self.data["credits"]):
+        for i, row in enumerate(self.menu_data["credits"]):
             f = fade(0.5 + i * 0.4)
             if row.get("role"):  # rola jest opcjonalna
                 role = self._text(row["role"], _lerp((0, 0, 0), (110, 100, 95), f), 10)
                 surface.blit(role, role.get_rect(center=(WIDTH // 2, y)))
                 y += 14
-            name = self._text(row["name"], _lerp((0, 0, 0), LIT, f), 13)
+            name = self._text(row["name"], _lerp((0, 0, 0), SELECTED_OPTION_COLOR, f), 13)
             surface.blit(name, name.get_rect(center=(WIDTH // 2, y)))
             y += 28
-        back = self._text(self.data["authors_back"], _lerp((0, 0, 0), (90, 80, 75), fade(2.2)), 11)
+        back = self._text(self.menu_data["authors_back"], _lerp((0, 0, 0), (90, 80, 75), fade(2.2)), 11)
         pulse = 0.6 + 0.4 * math.sin(self.t * 3)
         back.set_alpha(int(255 * pulse))
         surface.blit(back, back.get_rect(center=(WIDTH // 2, HEIGHT - 22)))

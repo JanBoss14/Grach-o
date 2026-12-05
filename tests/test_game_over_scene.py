@@ -89,7 +89,7 @@ class GameOverSceneTests(unittest.TestCase):
         scene.draw(surface)
 
         self.assertEqual(surface.get_size(), (480, 270))
-        self.assertEqual(scene.ITEMS, ("Tak", "Nie"))
+        self.assertEqual(scene.OPTIONS, ("Tak", "Nie"))
 
 
 if __name__ == "__main__":
