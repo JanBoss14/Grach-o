@@ -6,10 +6,13 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 import pygame
 
 from game.engine.input import Input
+from game.engine.events import EventBus
 from game.engine.state import GameState
+from game.ending_video_scene import EndingVideoScene
 from game.game_over_scene import GameOverScene
 from game.menu_scene import MenuScene
 from game.play_scene import PlayScene
+from game.world.room import DOOR_FRAMES
 
 
 class GameOverSceneTests(unittest.TestCase):
@@ -19,7 +22,7 @@ class GameOverSceneTests(unittest.TestCase):
         pygame.display.set_mode((480, 270))
 
     def make_app(self):
-        return SimpleNamespace(state=GameState(), scene=None, running=True, input=Input())
+        return SimpleNamespace(state=GameState(), bus=EventBus(), scene=None, running=True, input=Input())
 
     def test_jumpscare_completion_opens_game_over_screen(self):
         app = self.make_app()
@@ -28,6 +31,24 @@ class GameOverSceneTests(unittest.TestCase):
         scene._after_jumpscare()
 
         self.assertIsInstance(app.scene, GameOverScene)
+
+    def test_final_jumpscare_opens_ending_video(self):
+        app = self.make_app()
+        scene = PlayScene(app)
+        app.scene = scene
+        scene.room = scene.rooms["piwnica"]
+        door = next(door for door in scene.room.doors if door.to == "pokoj7")
+        scene.transition = {"phase": "open", "door": door}
+        scene.door_pos[scene._key(door)] = DOOR_FRAMES - 1
+
+        scene.update(0.01)
+
+        self.assertIsNotNone(scene.jumpscare)
+        self.assertTrue(scene.final_jumpscare)
+
+        scene._after_jumpscare()
+
+        self.assertIsInstance(app.scene, EndingVideoScene)
 
     def test_yes_starts_a_fresh_game(self):
         app = self.make_app()

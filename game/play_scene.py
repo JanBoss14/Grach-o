@@ -53,6 +53,7 @@ class PlayScene(Scene):
         self.ghost = Ghost()
         self.ghost.reset(cooldown=GHOST_START_GRACE)  # chwila spokoju na starcie gry
         self.jumpscare = None  # aktywny jumpscare po złapaniu przez zjawę
+        self.final_jumpscare = False
         self.spider_scare = None
         self.time = 0.0
         self.corridor_flicker = CorridorFlicker()
@@ -162,6 +163,12 @@ class PlayScene(Scene):
     def _after_jumpscare(self) -> None:
         """Po jumpscare przejdź do ekranu końca gry."""
         self.jumpscare = None
+        if self.final_jumpscare:
+            self.final_jumpscare = False
+            from .ending_video_scene import EndingVideoScene
+
+            self.app.scene = EndingVideoScene(self.app)
+            return
         from .game_over_scene import GameOverScene
 
         self.app.scene = GameOverScene(self.app)
@@ -350,6 +357,7 @@ class PlayScene(Scene):
                     if door_pos >= DOOR_FRAMES - 1:
                         self.transition = None
                         self.jumpscare = Jumpscare()
+                        self.final_jumpscare = True
                         self.app.bus.emit("door7_opened", room=self.room.id)
                 elif door_pos >= DOOR_FADE_AT:
                     self.transition["phase"] = "out"

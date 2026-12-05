@@ -252,7 +252,8 @@ class VideoPlayback:
         self.finished = False
         self._size = tuple(size)
         self._reader = None
-        self._audio_buffer = None
+        self._audio_sound = None
+        self._audio_channel = None
         self._audio_started = False
         self._frame_duration = 0.0
         self._elapsed = 0.0
@@ -308,12 +309,12 @@ class VideoPlayback:
             ).stdout
             if not audio:
                 return
-            self._audio_buffer = io.BytesIO(audio)
-            pygame.mixer.music.load(self._audio_buffer, namehint="wav")
-            self._audio_started = True
-            pygame.mixer.music.play()
+            self._audio_sound = pygame.mixer.Sound(io.BytesIO(audio))
+            self._audio_channel = self._audio_sound.play()
+            self._audio_started = self._audio_channel is not None
         except Exception:
-            self._audio_buffer = None
+            self._audio_sound = None
+            self._audio_channel = None
 
     def _read_next(self) -> bool:
         try:
@@ -340,11 +341,12 @@ class VideoPlayback:
     def close(self) -> None:
         if self._audio_started:
             try:
-                pygame.mixer.music.stop()
+                self._audio_channel.stop()
             except Exception:
                 pass
             self._audio_started = False
-        self._audio_buffer = None
+        self._audio_channel = None
+        self._audio_sound = None
         reader, self._reader = self._reader, None
         if reader is not None:
             try:

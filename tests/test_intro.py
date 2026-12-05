@@ -1,7 +1,7 @@
 import os
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
@@ -73,25 +73,30 @@ class IntroSceneTests(unittest.TestCase):
         import imageio_ffmpeg
 
         video_path = ASSETS_DIR / "images" / "gamejam_wprowadzenie.mov"
+        audio_channel = SimpleNamespace(stop=Mock())
+        audio_sound = SimpleNamespace(play=Mock(return_value=audio_channel))
         with (
             patch.object(imageio_ffmpeg, "read_frames", return_value=iter([{"size": (1, 1), "fps": 30}])),
             patch.object(imageio_ffmpeg, "get_ffmpeg_exe", return_value="ffmpeg.exe"),
             patch.object(assets.VideoPlayback, "_read_next", return_value=True),
             patch("game.engine.assets.subprocess.run", return_value=SimpleNamespace(stdout=b"wav")),
             patch("game.engine.assets.pygame.mixer.get_init", return_value=(44100, -16, 2)),
-            patch("game.engine.assets.pygame.mixer.music.load") as load_audio,
-            patch("game.engine.assets.pygame.mixer.music.play") as play_audio,
-            patch("game.engine.assets.pygame.mixer.music.stop") as stop_audio,
+            patch("game.engine.assets.pygame.mixer.Sound", return_value=audio_sound) as create_sound,
+            patch("game.engine.assets.pygame.mixer.music.load") as load_music,
+            patch("game.engine.assets.pygame.mixer.music.play") as play_music,
+            patch("game.engine.assets.pygame.mixer.music.stop") as stop_music,
         ):
             playback = assets.VideoPlayback(video_path, (WIDTH, HEIGHT))
 
-            self.assertEqual(load_audio.call_args.args[0].getvalue(), b"wav")
-            self.assertEqual(load_audio.call_args.kwargs["namehint"], "wav")
-            play_audio.assert_called_once_with()
+            self.assertEqual(create_sound.call_args.args[0].getvalue(), b"wav")
+            audio_sound.play.assert_called_once_with()
+            load_music.assert_not_called()
+            play_music.assert_not_called()
 
             playback.close()
 
-            stop_audio.assert_called_once_with()
+            audio_channel.stop.assert_called_once_with()
+            stop_music.assert_not_called()
 
     def test_intro_movie_audio_decodes_with_the_bundled_ffmpeg(self):
         video_path = ASSETS_DIR / "images" / "gamejam_wprowadzenie.mov"
@@ -101,7 +106,8 @@ class IntroSceneTests(unittest.TestCase):
         playback = assets.VideoPlayback(video_path, (WIDTH, HEIGHT))
         try:
             self.assertTrue(playback._audio_started)
-            self.assertTrue(playback._audio_buffer.getvalue().startswith(b"RIFF"))
+            self.assertIsNotNone(playback._audio_sound)
+            self.assertIsNotNone(playback._audio_channel)
         finally:
             playback.close()
 
