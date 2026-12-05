@@ -3,8 +3,10 @@ import pygame
 from ..engine import assets
 from ..engine.config import FLOOR_Y
 
-CELL = (32, 56)
-FRAME_COUNT = 11  # idle 2, walk 6, hide 1, idle bez latarki 2 (patrz ASSETS.md)
+CELL = (50, 102)
+FRAME_COUNT = 31  # idle 2, walk 29: krok jedną nogą + krok drugą (patrz ASSETS.md)
+WALK_FRAMES = 29
+WALK_FPS = 18  # pełny cykl (dwa kroki) = ok. 145 px drogi przy SPEED 90
 SPEED = 90  # px/s
 
 
@@ -38,7 +40,7 @@ class Player:
         if self.hidden:
             return
         frames = assets.frames("player", CELL, FRAME_COUNT, (170, 60, 60), "ja")
-        index = 2 + int(self.anim * 10) % 6 if self.moving else int(self.anim * 2) % 2
+        index = 2 + int(self.anim * WALK_FPS) % WALK_FRAMES if self.moving else int(self.anim * 2) % 2
         sprite = frames[index]
         if self.facing < 0:
             sprite = pygame.transform.flip(sprite, True, False)

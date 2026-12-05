@@ -53,7 +53,11 @@
       "x": 412,
       "label": "Bezpiecznik",
       "item": "fuse_a",
-      "y": 177
+      "y": 177,
+      "size": [
+        20,
+        10
+      ]
     }
   ]
 }
