@@ -49,6 +49,20 @@ def interact(obj: Interactable, state: GameState, bus: EventBus, content: Conten
         bus.emit("note_picked", id=obj.note)
         return Outcome(read_note=obj.note)
 
+    if obj.type == "container" and obj.shows_items:
+        if f"opened:{obj.id}" not in flags:  # pierwsze E: tylko otwiera, przedmioty widać w środku
+            flags.add(f"opened:{obj.id}")
+            bus.emit("container_opened", id=obj.id)
+            messages = [obj.text] if obj.text else []
+            if not obj.all_items():
+                messages.append(texts["container_empty"])
+            return Outcome(messages)
+        remaining = obj.remaining_items(flags)
+        if not remaining:
+            return Outcome([texts["container_done"]])
+        flags.add(f"took:{obj.id}:{remaining[0]}")  # kolejne E: zabiera następny przedmiot
+        return Outcome([collect(remaining[0])])
+
     if obj.type == "container":
         if f"opened:{obj.id}" in flags:
             return Outcome([texts["container_done"]])

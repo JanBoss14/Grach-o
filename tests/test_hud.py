@@ -23,8 +23,8 @@ class HudControlHintTests(unittest.TestCase):
         hide = SimpleNamespace(type="hide")
         other = SimpleNamespace(type="examine")
 
-        self.assertNotIn("Q Ukryj się", get_control_hints(self.texts, self.state, ("object", other)))
-        self.assertIn("Q Ukryj się", get_control_hints(self.texts, self.state, ("object", hide)))
+        self.assertNotIn("H Ukryj się", get_control_hints(self.texts, self.state, ("object", other)))
+        self.assertIn("H Ukryj się", get_control_hints(self.texts, self.state, ("object", hide)))
 
     def test_exit_hide_and_notebook_hints_follow_game_state(self):
         hide = SimpleNamespace(type="hide")
@@ -32,7 +32,7 @@ class HudControlHintTests(unittest.TestCase):
 
         hints = get_control_hints(self.texts, self.state, ("object", hide), hiding=True)
 
-        self.assertIn("Q Wyjdź", hints)
+        self.assertIn("H Wyjdź", hints)
         self.assertIn("Tab notatnik", hints)
 
     def test_empty_flashlight_battery_hides_toggle_hint(self):

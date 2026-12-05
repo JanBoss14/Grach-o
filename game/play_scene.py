@@ -16,6 +16,7 @@ from .world.room import DOOR_FRAMES
 
 FADE_TIME = 0.25
 REACH = 12  # o ile pikseli poza obiekt można stać, żeby go użyć
+HIDE_DOOR_TIME = 0.6  # s, tyle szafa stoi otwarta przy wejściu/wyjściu gracza
 CONTAINER_OPEN_TIME = 2.5  # s, tyle otwarta stoi szafa, zanim sama się zamknie
 DOOR_FPS = 14  # klatek animacji drzwi na sekundę
 DOOR_FADE_AT = 5.0  # od której klatki drzwi zaczyna się zaciemnienie
@@ -72,9 +73,21 @@ class PlayScene(Scene):
         verbs = self.content.texts["verbs"]
         if kind == "door":
             return f"[E] {verbs['door']}: {thing.label}"
-        if thing.type == "hide":
+        if thing.can_hide:
             verb = verbs["hide_out"] if self.hiding_in else verbs["hide_in"]
+            if thing.type != "hide":  # szafa: E otwiera / zabiera, H chowa
+                if self.hiding_in:
+                    return f"[H] {verb}"
+                return f"{self._container_action(thing)}   [H] {verb}"
             return f"[E] {verb}: {thing.label}" if not self.hiding_in else f"[E] {verb}"
+        return self._container_action(thing)
+
+    def _container_action(self, thing) -> str:
+        verbs = self.content.texts["verbs"]
+        if thing.shows_items and f"opened:{thing.id}" in self.app.state.flags:
+            remaining = thing.remaining_items(self.app.state.flags)
+            if remaining:
+                return f"[E] {verbs['pickup']}: {self.content.items[remaining[0]]['name']}"
         return f"[E] {verbs[thing.type]}: {thing.label}"
 
     def _key(self, door, room=None) -> str:
@@ -96,7 +109,8 @@ class PlayScene(Scene):
             last = obj.frames - 1.0
             if obj.type == "container":  # po otwarciu zamyka się sama
                 self.obj_timer[obj.id] = max(0.0, self.obj_timer.get(obj.id, 0.0) - dt)
-                target = last if self.obj_timer[obj.id] > 0 else 0.0
+                has_loot = obj.shows_items and f"opened:{obj.id}" in flags and obj.remaining_items(flags)
+                target = last if (self.obj_timer[obj.id] > 0 or has_loot) else 0.0
             else:
                 target = last * obj.frame(flags, self.hiding_in)
             pos = self.obj_pos.get(obj.id, 0.0 if obj.type == "container" else target)
@@ -161,6 +175,8 @@ class PlayScene(Scene):
             self.notebook.show(self.app.state, outcome.read_note)
 
     def _toggle_hide(self, obj) -> None:
+        if obj.type == "container":
+            self.obj_timer[obj.id] = HIDE_DOOR_TIME  # drzwi szafy otwierają się i zamykają za graczem
         if self.hiding_in:
             self.hiding_in = None
             self.player.hidden = False
@@ -187,6 +203,8 @@ class PlayScene(Scene):
 
     def update(self, dt: float) -> None:
         inp = self.app.input
+        self.player.floor_y = self.room.floor_y
+        self.player.height = self.room.player_height
         self._update_doors(dt)
         self._update_objects(dt)
         if inp.pressed("flashlight"):
@@ -245,12 +263,18 @@ class PlayScene(Scene):
         if not target:
             return
         kind, thing = target
+        if kind == "object" and thing.can_hide and thing.type != "hide":  # szafa-kryjówka
+            if inp.pressed("hide") or (self.hiding_in and inp.pressed("interact")):
+                self._toggle_hide(thing)
+                return
         wants_hide = inp.pressed("hide") and kind == "object" and thing.type == "hide"
         if inp.pressed("interact") or wants_hide:
             self._use_door(thing) if kind == "door" else self._use_object(thing)
 
     def draw(self, surface: pygame.Surface) -> None:
         state = self.app.state
+        self.player.floor_y = self.room.floor_y
+        self.player.height = self.room.player_height
         self.room.draw_background(surface, self.cam_x)
         self.room.draw_doors(surface, self.cam_x, self.door_pos)
         self.room.draw_objects(surface, self.cam_x, state.flags, self.hiding_in, self.obj_pos)

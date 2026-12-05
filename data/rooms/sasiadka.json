@@ -3,6 +3,7 @@
   "bg": "bg_sasiadka",
   "name": "Mieszkanie sąsiadki",
   "width": 915,
+  "floor_y": 242,
   "color": [
     66,
     54,
@@ -42,7 +43,8 @@
         140
       ],
       "frames": 8,
-      "sprite": "prop_szafa"
+      "sprite": "prop_szafa",
+      "hideable": true
     },
     {
       "id": "n04",

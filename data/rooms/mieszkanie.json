@@ -3,6 +3,7 @@
   "bg": "bg_mieszkanie",
   "name": "Mieszkanie",
   "width": 789,
+  "floor_y": 232,
   "color": [
     58,
     56,
@@ -90,7 +91,8 @@
       ],
       "text": "Skrzypiące drzwi szafy ustępują z trudem.",
       "frames": 8,
-      "sprite": "prop_szafa"
+      "sprite": "prop_szafa",
+      "hideable": true
     },
     {
       "id": "radio_mieszkanie",
@@ -111,10 +113,10 @@
     {
       "id": "n02",
       "type": "note",
-      "x": 752,
+      "x": 391,
       "label": "Lista zakupów",
       "note": "n02",
-      "y": 180
+      "y": 176
     },
     {
       "id": "fuse_c",

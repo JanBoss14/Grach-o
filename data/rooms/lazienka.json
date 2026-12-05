@@ -3,6 +3,7 @@
   "bg": "bg_lazienka",
   "name": "Łazienka",
   "width": 584,
+  "floor_y": 252,
   "color": [
     52,
     64,

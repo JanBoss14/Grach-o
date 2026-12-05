@@ -247,7 +247,11 @@ class FlashlightTests(unittest.TestCase):
         closet = next(obj for obj in rooms["mieszkanie"].objects if obj.id == "szafa_mieszkanie")
         laundry_battery = next(obj for obj in rooms["pralnia"].objects if obj.item == "battery")
 
-        interact(closet, state, EventBus(), content)
+        bus = EventBus()
+        interact(closet, state, bus, content)  # pierwsze E otwiera szafę, przedmioty leżą w środku
+        self.assertNotIn("flashlight", state.inventory)
+        interact(closet, state, bus, content)  # kolejne E zabierają po jednym przedmiocie
+        interact(closet, state, bus, content)
         self.assertIn("flashlight", state.inventory)
         self.assertEqual(state.battery, 70)
 

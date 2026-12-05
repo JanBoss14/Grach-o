@@ -2,59 +2,81 @@
   "id": "piwnica",
   "bg": "bg_piwnica",
   "name": "Piwnica",
-  "width": 960,
+  "width": 480,
+  "floor_y": 250,
   "color": [
     36,
     40,
     46
   ],
   "spawns": {
-    "from_pralnia": 116,
-    "from_pokoj7": 836
+    "from_pralnia": 117,
+    "from_pokoj7": 363
   },
   "doors": [
     {
-      "x": 100,
+      "x": 84,
       "to": "pralnia",
       "spawn": "from_piwnica",
-      "label": "Pralnia"
+      "label": "Pralnia",
+      "y": 214,
+      "size": [
+        67,
+        134
+      ]
     },
     {
-      "x": 820,
+      "x": 317,
       "to": "pokoj7",
       "spawn": "from_piwnica",
       "label": "Drzwi nr 7",
       "requires": "key_7",
-      "locked_text": "Drzwi nr 7. Zamknięte. Radio miało rację, żeby ich nie otwierać."
+      "locked_text": "Drzwi nr 7. Zamknięte. Radio miało rację, żeby ich nie otwierać.",
+      "y": 213,
+      "size": [
+        92,
+        137
+      ],
+      "baked": true
     }
   ],
   "objects": [
     {
       "id": "n09",
       "type": "note",
-      "x": 320,
+      "x": 225,
       "label": "Nacięcia na ścianie",
-      "note": "n09"
+      "note": "n09",
+      "y": 163
     },
     {
       "id": "skrzynka_piwnica",
       "type": "examine",
-      "x": 440,
+      "x": 290,
       "label": "Skrzynka bezpieczników",
       "sprite": "prop_fusebox",
       "size": [
-        32,
-        40
+        27,
+        37
       ],
-      "text": "Na klapce widnieje schemat: czerwony, potem niebieski, na końcu żółty."
+      "text": "Na klapce widnieje schemat: czerwony, potem niebieski, na końcu żółty.",
+      "y": 160
     },
     {
       "id": "skrzynia_piwnica",
       "type": "container",
-      "x": 600,
+      "x": 8,
       "label": "Skrzynia",
       "item": "key_7",
-      "text": "Ciężka pokrywa."
+      "text": "Ciężka pokrywa.",
+      "y": 258,
+      "size": [
+        80,
+        45
+      ],
+      "sprite": "prop_empty",
+      "frames": 1,
+      "baked": true
     }
   ]
 }

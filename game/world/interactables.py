@@ -32,6 +32,7 @@ class Interactable:
     text: str = ""  # examine, container: tekst opisu
     lines: list[str] = field(default_factory=list)  # radio: kolejne kwestie (po ostatniej od początku)
     requires: str | None = None  # container: wymagany przedmiot
+    hideable: bool = False  # container: pod H można się w nim schować (np. szafa)
     baked: bool = False  # True: obiekt jest namalowany na tle, sprite pokazujemy dopiero w stanie "otwarty"
 
     def __post_init__(self):
@@ -40,6 +41,21 @@ class Interactable:
         self.extra_items = list(self.extra_items)
         if self.sprite is None:
             self.sprite = f"item_{self.item}" if self.type == "pickup" else f"obj_{self.id}"
+
+    @property
+    def shows_items(self) -> bool:
+        """Szafa z animacją: po otwarciu przedmioty leżą w środku i zabiera się je pod E, po jednym."""
+        return self.type == "container" and self.frames > 2
+
+    def all_items(self) -> list[str]:
+        return ([self.item] if self.item else []) + list(self.extra_items)
+
+    def remaining_items(self, flags: set[str]) -> list[str]:
+        return [i for i in self.all_items() if f"took:{self.id}:{i}" not in flags]
+
+    @property
+    def can_hide(self) -> bool:
+        return self.type == "hide" or self.hideable
 
     @property
     def rect(self) -> pygame.Rect:

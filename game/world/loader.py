@@ -1,7 +1,7 @@
 import json
 from dataclasses import dataclass
 
-from ..engine.config import DATA_DIR
+from ..engine.config import DATA_DIR, FLOOR_Y
 from .interactables import from_dict
 from .room import Door, Room
 
@@ -27,6 +27,17 @@ def load_content() -> Content:
     )
 
 
+PLAYER_TO_DOOR = 0.95  # postać ma być prawie tak wysoka jak drzwi, ale odrobinę niższa
+PLAYER_MIN_HEIGHT, PLAYER_MAX_HEIGHT = 108, 140
+
+
+def _auto_player_height(raw: dict) -> int:
+    """Wysokość bohatera z wysokości drzwi w pokoju (każde tło ma inną skalę)."""
+    heights = [d.get("size", [0, 112])[1] for d in raw.get("doors", [])]
+    door = max(heights) if heights else 112
+    return max(PLAYER_MIN_HEIGHT, min(PLAYER_MAX_HEIGHT, round(door * PLAYER_TO_DOOR)))
+
+
 def load_rooms(content: Content | None = None) -> dict[str, Room]:
     """Wczytuje data/rooms/*.json i sprawdza spójność (pokoje, punkty startu, przedmioty, notatki)."""
     rooms: dict[str, Room] = {}
@@ -38,6 +49,8 @@ def load_rooms(content: Content | None = None) -> dict[str, Room]:
             width=raw["width"],
             bg=raw.get("bg", f"bg_{raw['id']}"),
             color=tuple(raw.get("color", (60, 60, 60))),
+            floor_y=raw.get("floor_y", FLOOR_Y),
+            player_height=raw.get("player_height") or _auto_player_height(raw),
             spawns=raw.get("spawns", {}),
             doors=[Door(**d) for d in raw.get("doors", [])],
             objects=[from_dict(o) for o in raw.get("objects", [])],

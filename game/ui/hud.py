@@ -16,10 +16,10 @@ def get_control_hints(texts: dict, state: GameState, target, hiding: bool = Fals
         hints.append(controls["E"])
     if "flashlight" in state.inventory and state.battery > 0:
         hints.append(controls["F"])
-    can_hide = hiding or (target and target[0] == "object" and target[1].type == "hide")
+    can_hide = hiding or (target and target[0] == "object" and (target[1].type == "hide" or getattr(target[1], "hideable", False)))
     if can_hide:
         verb = texts["verbs"]["hide_out" if hiding else "hide_in"]
-        hints.append(f"Q {verb}")
+        hints.append(f"H {verb}")
     if state.notes:
         hints.append(controls["Tab"])
     return hints

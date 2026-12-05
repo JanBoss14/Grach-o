@@ -15,16 +15,16 @@ LOW_BATTERY_RANGE_REDUCTION = 0.25
 LOW_BATTERY_FLICKER_PERIOD = 0.62
 LOW_BATTERY_FLICKER_ON_TIME = 0.44
 
-AMBIENT_LIGHT = {
+AMBIENT_LIGHT = {  # 0 = czarno, 255 = pełna jasność
     "mieszkanie": 130,
-    "klatka": 72,
-    "sasiadka": 72,
-    "lazienka": 52,
-    "pralnia": 48,
-    "piwnica": 34,
+    "klatka": 80,
+    "sasiadka": 85,
+    "lazienka": 70,
+    "pralnia": 65,
+    "piwnica": 45,
     "pokoj7": 30,
 }
-CORRIDOR_BULB_LIGHT = 150
+CORRIDOR_BULB_LIGHT = 175
 CORRIDOR_FLICKER_MIN_WAIT = 5.0
 CORRIDOR_FLICKER_MAX_WAIT = 10.0
 CORRIDOR_FLICKER_PULSE_COUNT = 4
@@ -234,7 +234,7 @@ def apply_lighting(
     facing: int = 1,
     bulb_flicker: ApartmentBulbFlicker | None = None,
 ) -> None:
-    ambient = AMBIENT_LIGHT.get(room_id, 42)
+    ambient = AMBIENT_LIGHT.get(room_id, 90)
     if room_id == "klatka" and corridor_flicker.is_lit:
         ambient = CORRIDOR_BULB_LIGHT
 

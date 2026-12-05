@@ -24,7 +24,7 @@ tools/           C  prep_assets.py
 ```
 
 ## Sterowanie (do potwierdzenia)
-A/D lub strzałki: ruch. E: interakcja. F: latarka. Q: ukrycie się. Tab: notatnik. Esc: wyjście.
+A/D lub strzałki: ruch. E: interakcja. F: latarka. H: ukrycie się. Tab: notatnik. Esc: wyjście.
 
 ## Lokacje
 mieszkanie → klatka schodowa → mieszkanie sąsiadki (z łazienką) / pralnia → piwnica → pokój za drzwiami nr 7. Dokładny graf ustala B w etapie 2.
@@ -42,7 +42,7 @@ Po każdym etapie `python main.py` musi działać. Najpierw grywalna całość n
 | 5 | Radio i dialogi | (opcjonalnie) dźwięk radia | okno dialogowe, teksty radia PL, „nie otwieraj drzwi nr 7” | tekst pojawia się zgodnie z postępem |
 | 6 | Zagadki | `puzzles.py`: zamek szyfrowy i bezpieczniki | `puzzles.json`, wskazówki w notatkach i na ścianach | obie do rozwiązania, nie do ominięcia |
 | 7 | Postać | `entity.py`: widoczna i groźna tylko przy zgaszonej latarce, patrol, zbliżanie | trasy i pokoje jej występowania | światło = znika, ciemność = zbliża się |
-| 8 | Kryjówki | `hiding.py`: szafa/wnęka, Q, postać mija gracza | rozmieszczenie kryjówek w JSON | ukrycie ratuje, wyjście w złym momencie nie |
+| 8 | Kryjówki | `hiding.py`: szafa/wnęka, H, postać mija gracza | rozmieszczenie kryjówek w JSON | ukrycie ratuje, wyjście w złym momencie nie |
 | 9 | **M1: grywalna całość na prostokątach** | game over, restart | pokój 7, `endings.json`, 2 zakończenia wg liczby notatek | przejście start → koniec obu ścieżek, ok. 10 min |
 | 10 | Zdarzenia niepokoju | `unease.py`: kroki za graczem, przesunięty przedmiot, odbicie w lustrze, wyzwalacze wg licznika | `unease_events.json`, lustro w łazience | zdarzenia nie są jumpscare'ami i nie spamują |
 | 11 | Rosyjskie napisy | `textfx.py`: font z cyrylicą, tłumaczenie po obejrzeniu | `graffiti.json` (ru + pl) | tłumaczenie po obejrzeniu, zapamiętane |

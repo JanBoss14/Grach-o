@@ -1,0 +1,17 @@
+{
+  "title": "Czy na pewno jestem tu sam?",
+  "items": [
+    {"id": "start", "label": "Start gry"},
+    {"id": "authors", "label": "Autorzy"},
+    {"id": "quit", "label": "Wyjdź"}
+  ],
+  "hint": "W/S wybór   E lub Enter zatwierdź   mysz też działa",
+  "authors_title": "Autorzy",
+  "authors_back": "Wróć",
+  "credits": [
+    {"name": "Wiktor Owerczuk"},
+    {"name": "Antoni Magnuszewski"},
+    {"name": "Miłosz Walczak"},
+    {"role": "Hackathon", "name": "HackTheTopo"}
+  ]
+}

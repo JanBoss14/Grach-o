@@ -3,6 +3,7 @@
   "bg": "bg_klatka",
   "name": "Klatka schodowa",
   "width": 948,
+  "floor_y": 238,
   "color": [
     48,
     60,
@@ -58,19 +59,12 @@
       "x": 398,
       "label": "Ogłoszenie",
       "note": "n03",
-      "y": 150
-    },
-    {
-      "id": "wneka_klatka",
-      "type": "hide",
-      "x": 92,
-      "label": "Wnęka za skrzynką elektryczną",
-      "y": 145,
+      "y": 150,
+      "sprite": "prop_ogloszenie",
       "size": [
         40,
-        60
-      ],
-      "baked": true
+        28
+      ]
     },
     {
       "id": "napis_klatka",

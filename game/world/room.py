@@ -1,3 +1,4 @@
+import math
 from dataclasses import dataclass, field
 
 import pygame
@@ -32,6 +33,10 @@ class Door:
         return pygame.Rect(self.x, self.y - self.size[1], *self.size)
 
 
+ITEM_DRAW_SIZE = {"flashlight": (24, 10), "battery": (8, 17)}  # rozmiar przedmiotu leżącego w szafie
+ITEM_DRAW_DEFAULT = (12, 12)
+
+
 @dataclass
 class Room:
     id: str
@@ -42,6 +47,8 @@ class Room:
     spawns: dict[str, int] = field(default_factory=dict)
     doors: list[Door] = field(default_factory=list)
     objects: list[Interactable] = field(default_factory=list)
+    player_height: int = 102  # wysokość postaci w tym pokoju (dopasowana do wielkości drzwi)
+    floor_y: int = FLOOR_Y  # linia stóp gracza w tym pokoju (dobierana do namalowanej podłogi)
 
     def draw_background(self, surface: pygame.Surface, cam_x: int) -> None:
         bg = assets.image(self.bg, (self.width, HEIGHT), self.color)
@@ -87,3 +94,22 @@ class Room:
                 sprite = sprite.copy()
                 sprite.blit(grayscale, (0, 0))
             surface.blit(sprite, (obj.rect.x - cam_x, obj.rect.y))
+            if obj.shows_items and index >= obj.frames - 2:
+                self._draw_loot(surface, obj, cam_x, flags)
+
+    def _draw_loot(self, surface: pygame.Surface, obj: Interactable, cam_x: int, flags: set[str]) -> None:
+        """Przedmioty w otwartej szafie, z delikatnym pulsującym błyskiem, żeby było je widać w ciemności."""
+        items = obj.remaining_items(flags)
+        pulse = 0.5 + 0.5 * math.sin(pygame.time.get_ticks() / 380)
+        floor = obj.rect.top + int(obj.rect.height * 0.30) - 1  # górna półka szafy, nad głową gracza
+        for n, item in enumerate(items):
+            w, h = ITEM_DRAW_SIZE.get(item, ITEM_DRAW_DEFAULT)
+            cx = obj.rect.centerx - cam_x + (n - (len(items) - 1) / 2) * 30
+            halo = pygame.Surface((w + 16, h + 16), pygame.SRCALPHA)
+            for r in range(8, 0, -2):
+                pygame.draw.ellipse(halo, (255, 235, 190, int((18 + 30 * pulse) * (9 - r) / 8)), halo.get_rect().inflate(-(8 - r) * 2, -(8 - r) * 2))
+            surface.blit(halo, (cx - w // 2 - 8, floor - h - 8))
+            if assets.exists(f"item_{item}"):
+                surface.blit(assets.image(f"item_{item}", (w, h)), (cx - w // 2, floor - h))
+            else:  # brak ikony: mały błysk
+                pygame.draw.rect(surface, (200, 170, 90), (cx - 3, floor - 6, 6, 6))
