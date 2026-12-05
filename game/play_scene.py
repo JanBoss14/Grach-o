@@ -1,9 +1,12 @@
 """Główna scena rozgrywki. Plik współdzielony A i B: zmiany w nim zgłaszajcie na czacie, żeby uniknąć konfliktów."""
+import random
+
 import pygame
 
 from .engine import assets
 from .engine.config import HEIGHT, START_ROOM, START_SPAWN, WIDTH
 from .engine.scene import Scene
+from .mechanics.ghost import COOLDOWN_AFTER_CATCH, GHOST_START_GRACE, Ghost, Jumpscare, draw_danger_vignette
 from .mechanics.flashlight import ApartmentBulbFlicker, CorridorFlicker, Flashlight, apply_lighting
 from .mechanics.player import Player
 from .mechanics.puzzles import create_puzzle
@@ -34,6 +37,10 @@ class PlayScene(Scene):
         self.dialogue = DialogueBox()
         self.notebook = Notebook(self.content)
         self.flashlight = Flashlight()
+        self.ghost = Ghost()
+        self.ghost.reset(cooldown=GHOST_START_GRACE)  # chwila spokoju na starcie gry
+        self.jumpscare = None  # aktywny jumpscare po złapaniu przez zjawę
+        self.time = 0.0
         self.corridor_flicker = CorridorFlicker()
         self.apartment_bulb_flicker = ApartmentBulbFlicker()
         self.puzzle = None
@@ -117,6 +124,35 @@ class PlayScene(Scene):
             step = DOOR_FPS * dt
             self.obj_pos[obj.id] = min(target, pos + step) if pos < target else max(target, pos - step)
 
+    def _update_ghost(self, dt: float) -> None:
+        state = self.app.state
+        was_active = self.ghost.active
+        result = self.ghost.update(
+            dt,
+            self.player.x,
+            self.player.hidden,
+            self.room.width,
+            self.flashlight.beam_active(state),
+            True,  # zjawa poluje także wtedy, gdy gracz nie wziął latarki (wtedy zawsze jest ciemno)
+        )
+        if self.ghost.active and not was_active:
+            self.app.bus.emit("ghost_spawned", room=self.room.id)
+        if result == "caught":
+            self.jumpscare = Jumpscare()
+            state.counters["ghost_caught"] = state.counters.get("ghost_caught", 0) + 1
+            self.app.bus.emit("ghost_caught", room=self.room.id)
+
+    def _after_jumpscare(self) -> None:
+        """Po jumpscare gracz budzi się na początku pokoju, a zjawa na chwilę odpuszcza."""
+        self.jumpscare = None
+        self.ghost.reset(cooldown=COOLDOWN_AFTER_CATCH)
+        self.hiding_in = None
+        self.player.hidden = False
+        self.player.x = next(iter(self.room.spawns.values()))
+        self._update_camera()
+        self.fade = 1.0
+        self.transition = {"phase": "in", "door": None}
+
     def _enter(self, door) -> None:
         old = self.room
         for registry in (self.door_pos, self.door_dir):  # drzwi, przez które wyszliśmy, wracają do stanu zamkniętego
@@ -130,6 +166,7 @@ class PlayScene(Scene):
             key = self._key(back)
             self.door_pos[key] = DOOR_FRAMES - 1.0
             self.door_dir[key] = -1
+        self.ghost.reset(cooldown=3.0)  # zjawa zostaje w poprzednim pokoju
         self.app.bus.emit("room_entered", room=self.room.id)
 
     def _use_door(self, door) -> None:
@@ -203,8 +240,14 @@ class PlayScene(Scene):
 
     def update(self, dt: float) -> None:
         inp = self.app.input
+        self.time += dt
         self.player.floor_y = self.room.floor_y
         self.player.height = self.room.player_height
+        if self.jumpscare:
+            self.jumpscare.update(dt)
+            if self.jumpscare.finished:
+                self._after_jumpscare()
+            return
         self._update_doors(dt)
         self._update_objects(dt)
         if inp.pressed("flashlight"):
@@ -259,6 +302,9 @@ class PlayScene(Scene):
 
         self.player.update(dt, inp.axis(), self.room.width)
         self._update_camera()
+        self._update_ghost(dt)
+        if self.jumpscare:
+            return
         target = self._target()
         if not target:
             return
@@ -285,6 +331,7 @@ class PlayScene(Scene):
         )
         if not walking_in:
             self.player.draw(surface, self.cam_x)
+        self.ghost.draw(surface, self.cam_x, self.room.floor_y, self.room.player_height)
 
         apply_lighting(
             surface,
@@ -297,6 +344,10 @@ class PlayScene(Scene):
             self.player.facing,
             self.apartment_bulb_flicker,
         )
+
+        self.ghost.draw_eyes(surface, self.cam_x, self.room.floor_y, self.room.player_height)
+        danger = self.ghost.danger(self.player.x)
+        draw_danger_vignette(surface, danger, self.time)
 
         busy = self.transition or self.dialogue.active or self.notebook.open or self.puzzle
         target = None if busy else self._target()
@@ -321,3 +372,14 @@ class PlayScene(Scene):
             veil = pygame.Surface((WIDTH, HEIGHT))
             veil.set_alpha(int(255 * self.fade))
             surface.blit(veil, (0, 0))
+
+        if self.jumpscare:
+            self.jumpscare.draw(surface)
+            return
+        if danger > 0.05:  # im bliżej zjawa, tym mocniej drży obraz
+            amp = 2.4 * danger * danger
+            dx, dy = round(random.uniform(-amp, amp)), round(random.uniform(-amp, amp))
+            if dx or dy:
+                frame = surface.copy()
+                surface.fill((0, 0, 0))
+                surface.blit(frame, (dx, dy))
