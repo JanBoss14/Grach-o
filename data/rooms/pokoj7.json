@@ -37,6 +37,11 @@
       "type": "note",
       "x": 300,
       "label": "Kartka na podłodze",
+      "sprite": "10_kartka_z_pokoju_7",
+      "size": [
+        16,
+        20
+      ],
       "note": "n10"
     }
   ]

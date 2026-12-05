@@ -51,6 +51,11 @@
       "type": "note",
       "x": 300,
       "label": "Zapiski sąsiadki",
+      "sprite": "04_zapiski_sasiadki",
+      "size": [
+        16,
+        20
+      ],
       "note": "n04",
       "y": 213
     },
@@ -59,6 +64,11 @@
       "type": "note",
       "x": 752,
       "label": "Kartka przy telefonie",
+      "sprite": "05_kartka_przy_telefonie",
+      "size": [
+        16,
+        20
+      ],
       "note": "n05",
       "y": 197
     },

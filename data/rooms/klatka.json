@@ -60,10 +60,10 @@
       "label": "Ogłoszenie",
       "note": "n03",
       "y": 150,
-      "sprite": "prop_ogloszenie",
+      "sprite": "ogloszenie",
       "size": [
-        40,
-        28
+        48,
+        30
       ]
     },
     {

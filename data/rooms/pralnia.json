@@ -44,6 +44,11 @@
       "type": "note",
       "x": 30,
       "label": "Kartka w pralni",
+      "sprite": "07_kartka_w_pralni",
+      "size": [
+        16,
+        20
+      ],
       "note": "n07",
       "y": 170
     },
@@ -80,6 +85,11 @@
       "type": "note",
       "x": 600,
       "label": "Notatka konserwatora",
+      "sprite": "08_notatka_konserwatora",
+      "size": [
+        16,
+        20
+      ],
       "note": "n08",
       "y": 159
     },

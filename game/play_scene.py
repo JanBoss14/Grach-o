@@ -35,7 +35,13 @@ class PlayScene(Scene):
         self.app.state.room = self.room.id
         self.player = Player(self.room.spawns[START_SPAWN])
         self.dialogue = DialogueBox()
-        self.notebook = Notebook(self.content)
+        note_sprites = {
+            obj.note: obj.sprite
+            for room in self.rooms.values()
+            for obj in room.objects
+            if obj.type == "note" and obj.note and obj.sprite
+        }
+        self.notebook = Notebook(self.content, note_sprites)
         self.inventory_panel = InventoryPanel(self.content)
         self.flashlight = Flashlight()
         self.ghost = Ghost()

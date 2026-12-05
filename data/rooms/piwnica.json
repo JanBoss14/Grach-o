@@ -46,6 +46,11 @@
       "type": "note",
       "x": 225,
       "label": "Nacięcia na ścianie",
+      "sprite": "09_naciecia_na_scianie",
+      "size": [
+        16,
+        20
+      ],
       "note": "n09",
       "y": 163
     },
