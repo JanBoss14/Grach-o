@@ -12,6 +12,7 @@ import pygame
 from .config import ASSETS_DIR
 
 SEARCH_DIRS = ("images", "sprites", "ui")
+LETTER_SPACING = 1
 _cache: dict = {}
 _fonts: dict = {}
 
@@ -48,13 +49,42 @@ def font(size: int = 10) -> pygame.font.Font:
     return _fonts[size]
 
 
+def text_width(string: str, font_obj: pygame.font.Font) -> int:
+    width = sum(font_obj.size(character)[0] for character in string)
+    return width + sum(
+        LETTER_SPACING
+        for current, following in zip(string, string[1:])
+        if not current.isspace() and not following.isspace()
+    )
+
+
+def render_spaced_text(font_obj: pygame.font.Font, string: str, color) -> pygame.Surface:
+    glyphs = [font_obj.render(character, False, color) for character in string]
+    if not glyphs:
+        return font_obj.render(string, False, color)
+
+    width = text_width(string, font_obj)
+    height = max(glyph.get_height() for glyph in glyphs)
+    result = pygame.Surface((max(1, width), height), pygame.SRCALPHA)
+    x = 0
+    for index, (character, glyph) in enumerate(zip(string, glyphs)):
+        result.blit(glyph, (x, 0))
+        x += glyph.get_width()
+        if (
+            index + 1 < len(string)
+            and not character.isspace()
+            and not string[index + 1].isspace()
+        ):
+            x += LETTER_SPACING
+    return result
+
+
 def text(string: str, color=(230, 230, 230), size: int = 10, outline=(0, 0, 0)) -> pygame.Surface:
     key = ("text", string, color, size, outline)
     if key not in _cache:
-        smooth = _font_path()[1]  # czcionka systemowa wygładzamy, pikselową (main.ttf) nie
-        base = font(size).render(string, smooth, color)
+        base = render_spaced_text(font(size), string, color)
         if outline:
-            shadow = font(size).render(string, smooth, outline)
+            shadow = render_spaced_text(font(size), string, outline)
             surf = pygame.Surface((base.get_width() + 2, base.get_height() + 2), pygame.SRCALPHA)
             for dx, dy in ((0, 1), (2, 1), (1, 0), (1, 2)):
                 surf.blit(shadow, (dx, dy))

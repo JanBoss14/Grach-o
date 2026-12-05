@@ -40,6 +40,11 @@
       "type": "note",
       "x": 146,
       "label": "Kartka na szafce",
+      "sprite": "kartka_na_stole",
+      "size": [
+        24,
+        30
+      ],
       "note": "n01",
       "y": 186
     },

@@ -73,6 +73,8 @@ class Room:
         for obj in self.objects:
             if not obj.visible(flags):
                 continue
+            if obj.type == "note" and obj.sprite == "kartka_na_stole":
+                continue
             if obj.baked and obj.frame(flags, hiding_in) == 0:
                 continue  # obiekt namalowany na tle; rysujemy dopiero stan "otwarty"
             frames = assets.frames(obj.sprite, obj.size, obj.frames, obj.color, obj.label)
