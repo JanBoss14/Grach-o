@@ -69,7 +69,11 @@
       "x": 208,
       "label": "Bezpiecznik",
       "item": "fuse_b",
-      "y": 114
+      "y": 114,
+      "size": [
+        20,
+        9
+      ]
     },
     {
       "id": "n08",

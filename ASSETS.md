@@ -28,7 +28,7 @@ Szerokość = 480 × liczba ekranów, wysokość 270. Podłoga na wysokości y=2
 ## Sprite'y postaci (`assets/sprites/`)
 | Plik | Komórka | Klatki (w jednym wierszu) | Razem |
 |---|---|---|---|
-| `player.png` | 32x56 | idle 2, walk 6, hide 1, idle bez latarki 2 | 11 (352x56) |
+| `player.png` | 50x102 | idle 2, walk 29 = krok jedną nogą + krok drugą (postać w prawo, w lewo gra odbija); źródła: `images/animacja_wersja_2.png`, `images/animacja_dla_drugiej_nogi.png` | 31 (1550x102) |
 | `entity.png` (Widmo) | 40x64 | idle 4, walk 6, reach 3 | 13 (520x64) |
 
 ## Przedmioty (`assets/sprites/`, 16x16, 1 klatka)
