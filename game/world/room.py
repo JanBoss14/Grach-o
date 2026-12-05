@@ -8,6 +8,7 @@ from .interactables import Interactable
 
 DOOR_SIZE = (66, 112)
 DOOR_FRAMES = 8  # prop_door.png: 0 = zamknięte ... 7 = otwarte na oścież
+NOTE_DESATURATION = 0.65
 
 
 @dataclass
@@ -73,8 +74,6 @@ class Room:
         for obj in self.objects:
             if not obj.visible(flags):
                 continue
-            if obj.type == "note" and obj.sprite == "kartka_na_stole":
-                continue
             if obj.baked and obj.frame(flags, hiding_in) == 0:
                 continue  # obiekt namalowany na tle; rysujemy dopiero stan "otwarty"
             frames = assets.frames(obj.sprite, obj.size, obj.frames, obj.color, obj.label)
@@ -82,4 +81,9 @@ class Room:
             if obj.frames > 2:
                 index = int(round((anim or {}).get(obj.id, 0 if obj.type == "container" else index * (obj.frames - 1))))
             sprite = frames[max(0, min(index, len(frames) - 1))]
+            if obj.sprite == "kartka_na_stole_oddalona":
+                grayscale = pygame.transform.grayscale(sprite)
+                grayscale.set_alpha(round(255 * NOTE_DESATURATION))
+                sprite = sprite.copy()
+                sprite.blit(grayscale, (0, 0))
             surface.blit(sprite, (obj.rect.x - cam_x, obj.rect.y))

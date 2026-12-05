@@ -47,19 +47,29 @@ class NotePresentationTests(unittest.TestCase):
         room = load_rooms()["mieszkanie"]
         note = next(obj for obj in room.objects if obj.id == "n01")
 
-        self.assertEqual(note.sprite, "kartka_na_stole")
-        self.assertEqual(note.size, (24, 30))
+        self.assertEqual(note.sprite, "kartka_na_stole_oddalona")
+        self.assertEqual(note.size, (16, 9))
         self.assertTrue(assets.exists(note.sprite))
 
-    def test_cabinet_note_sprite_is_not_drawn_in_the_room_before_pickup(self):
+    def test_cabinet_note_lies_on_the_nightstand_until_pickup(self):
         room = load_rooms()["mieszkanie"]
+        surface = RecordingSurface()
         with patch("game.world.room.assets.frames", wraps=assets.frames) as frames:
-            room.draw_objects(pygame.Surface((WIDTH, HEIGHT)), 0, set())
+            with patch(
+                "game.world.room.pygame.transform.rotate", wraps=pygame.transform.rotate
+            ) as rotate:
+                room.draw_objects(surface, 0, set())
 
         drawn_sprites = [call.args[0] for call in frames.call_args_list]
-        self.assertNotIn("kartka_na_stole", drawn_sprites)
+        self.assertIn("kartka_na_stole_oddalona", drawn_sprites)
+        rotate.assert_not_called()
+        self.assertEqual(surface.blits[0], pygame.Rect(142, 177, 16, 9))
 
-    def test_cabinet_note_sprite_is_shown_only_when_inspecting_the_collected_note(self):
+        taken_surface = RecordingSurface()
+        room.draw_objects(taken_surface, 0, {"taken:n01"})
+        self.assertFalse(any(rect == pygame.Rect(142, 177, 16, 9) for rect in taken_surface.blits))
+
+    def test_notebook_uses_paper_image_when_inspecting_the_collected_note(self):
         content = load_content()
         notebook = Notebook(content)
         state = GameState()

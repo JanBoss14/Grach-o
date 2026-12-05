@@ -38,12 +38,12 @@
     {
       "id": "n01",
       "type": "note",
-      "x": 146,
+      "x": 142,
       "label": "Kartka na szafce",
-      "sprite": "kartka_na_stole",
+      "sprite": "kartka_na_stole_oddalona",
       "size": [
-        24,
-        30
+        16,
+        9
       ],
       "note": "n01",
       "y": 186
